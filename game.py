@@ -55,7 +55,3 @@ class Game:
                     code_check[j] = 0
                     correct_colour_only += 1
         return (correct_colour_and_position,correct_colour_only)
-game = Game(code=[0,1,2,3])
-while True:
-    guess = list(map(int,input().split()))
-    print(game.compare(guess))
