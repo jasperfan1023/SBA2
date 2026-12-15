@@ -9,7 +9,7 @@ class Object:
         self.children = list(children)
         self.rect = pygame.Rect(self.pos,self.size)
         self.textcolour = textcolour
-        self.font = pygame.font.Font(None,fontsize)
+        self.font = pygame.font.SysFont("arial",fontsize)
     def add_child(self,child):
         self.children.append(child)
     def draw(self,screen,state):
@@ -32,7 +32,7 @@ class Object:
         pass
 
 class StartButton(Object):
-    def __init__(self,size=(200,40),pos=(620,1060),colour=(255,255,255),text="Start",screenstate={}):
+    def __init__(self,size=(1000,200),pos=(220,980),colour=(255,255,255),text="Start",screenstate={}):
         super().__init__(size,pos,colour,text)
         self.screenstate = screenstate
     def onClick(self,screen,state):
