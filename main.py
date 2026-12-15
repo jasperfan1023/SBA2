@@ -1,16 +1,17 @@
 import pygame
+from functions import *
+import screens
 pygame.init()
-screen = pygame.display.set_mode((480,720),pygame.SCALED | pygame.RESIZABLE)
-canva = pygame.Surface((100,100))
-canva.fill((0,0,255))
+screen = pygame.display.set_mode((500,500),pygame.RESIZABLE)
+canva = screens.Screen()
 clock = pygame.time.Clock()
 running = True
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        #if event.type == pygame.MOUSE
     screen.fill((255,255,255))
-    screen.blit(canva,(0,0))
+    size,pos = resizing(canva.get_size(),screen.get_size())
+    screen.blit(pygame.transform.scale(canva,size),pos)
     pygame.display.flip()
     clock.tick(60)
