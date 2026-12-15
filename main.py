@@ -1,22 +1,23 @@
 import pygame
 from functions import *
 import screens
+import state
 pygame.init()
 screen = pygame.display.set_mode((500,500),pygame.RESIZABLE)
 canva = screens.Screen()
 clock = pygame.time.Clock()
 running = True
 while running:
-    canva = screens.currentScreen()
+    canva = screens.get_current_screen()
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_pos = mouse_pos_cal(canva.get_size(),screen.get_size(),pygame.mouse.get_pos())
-            canva.onClick("",mouse_pos)
+            canva.onClick(mouse_pos)
             print(pygame.mouse.get_pos(),mouse_pos)
     screen.fill((255,255,255))
-    canva.loop("")
+    canva.loop()
     size,pos = resizing(canva.get_size(),screen.get_size())
     screen.blit(pygame.transform.scale(canva,size),pos)
     pygame.display.flip()
