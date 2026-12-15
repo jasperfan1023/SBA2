@@ -17,14 +17,17 @@ class Board:
         row = ["["+",".join(map(str,self.board[i])) + "]" for i in range(self.row)]
         return (f"Board(board=["+",".join(map(str,row))+"])")
 class Game:
-    def __init__(self,row=12,col=4,steps=None,code=None):
+    def __init__(self,row=12,col=4,steps=None,code=None,state="playing"):
         self.row = row
         self.col = col
+        self.state = state
         self.code = code
         self.board = Board(self.row,self.col)
         self.keyPegs = Board(self.row,2)
         self.step = 0
         self.steps = []
+        self.undo = []
+        self.guess_count = 0
         if steps is None:
             pass
         else:
@@ -55,3 +58,25 @@ class Game:
                     code_check[j] = 0
                     correct_colour_only += 1
         return (correct_colour_and_position,correct_colour_only)
+    def update_board(self,row,col,ori_colour,new_colour):
+        if ori_colour == new_colour:
+            return
+        self.board[row][col] = new_colour
+        self.step += 1
+        self.steps.append((f"self.board[{row}][{col}]={new_colour}",f"self.board[{row}][{col}]={ori_colour}"))
+    def reveal_score(self,guess):
+        score = self.compare(guess)
+        self.keyPegs[self.guess_count][0],self.keyPegs[self.guess_count][1] = score
+        self.guess_count += 1
+        self.step += 1
+        self.steps.append((f"self.keyPegs[{self.guess_count}][0],self.keyPegs[{self.guess_count}][1] = {score}",f"self.keyPegs[{self.guess_count}][0] = -1\n,self.keyPegs[{self.guess_count}][1] = -1"))
+    def prev_step(self):
+        step = self.steps.pop()
+        eval(step[1])
+        self.undo.append(step)
+    def next_step(self):
+        step = self.undo.pop()
+        eval(step[0])
+        self.steps.append(step)
+
+
