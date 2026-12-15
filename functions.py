@@ -13,4 +13,10 @@ def mouse_pos_cal(size1,size2,pos):
     x1,y1 = size1
     x2,y2 = size2
     x3,y3 = pos
-    
+    size3,pos2 = resizing(size1,size2)
+    x4,y4 = size3
+    x5,y5 = pos2
+    x6 = (x3-x5)*x1/x4
+    y6 = (y3-y5)*y1/y4
+    return (x6,y6)
+
