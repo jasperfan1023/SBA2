@@ -36,8 +36,8 @@ def distribute(size1,pos1,size2,total_num,index,pad=(0,0),resize=False):
     else:
         x3 = (x1-x5*x2)/(x5+1)
         y3 = (y1-y5*y2)/(y5+1)
-        x7 = x4+x3+(x3+x1)*x6
-        y7 = y4+y3+(y3+y1)*y6
+        x7 = x4+x3+(x3+x2)*x6
+        y7 = y4+y3+(y3+y2)*y6
         return (x7,y7),(x2,y2)
 
 def weighted_distribute(items,size1,pos1):

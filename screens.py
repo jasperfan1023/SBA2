@@ -1,6 +1,7 @@
 import pygame
 import objects
 import state
+import game
 class Screen(pygame.Surface):
     def __init__(self,size=(1440,2160)):
         super().__init__(size,flags=pygame.SRCALPHA)
@@ -18,11 +19,19 @@ class Screen(pygame.Surface):
 class StartScreen(Screen):
     def __init__(self):
         super().__init__()
-        self.fill((127,127,255))
+        
         self.add_objects(objects.StartButton())
 class GameScreen(Screen):
     def __init__(self):
         super().__init__()
+        self.new_game()
+        board = objects.Board(self.game)
+        colourPlate = objects.ColourPlate(self.game)
+        self.objects = []
+        self.add_objects(board,colourPlate)
+    def new_game(self):
+        self.game = game.Game(state.row,state.col)
+        self.game.generate_random_code(state.allow_duplicates)
 class SettingScreen(Screen):
     def __init__(self):
         super().__init__()

@@ -1,3 +1,5 @@
+import random
+import state
 class Board:
     def __init__(self,row=12,col=4,board=None):
         if board is None:
@@ -16,6 +18,8 @@ class Board:
     def __repr__(self):
         row = ["["+",".join(map(str,self.board[i])) + "]" for i in range(self.row)]
         return (f"Board(board=["+",".join(map(str,row))+"])")
+    def index(self,i,j):
+        return self.board[i][j]
 class Game:
     def __init__(self,row=12,col=4,steps=None,code=None,state="playing"):
         self.row = row
@@ -28,6 +32,8 @@ class Game:
         self.steps = []
         self.undo = []
         self.guess_count = 0
+        self.select_state = 0
+        self.selected = None
         if steps is None:
             pass
         else:
@@ -80,5 +86,9 @@ class Game:
         eval(step[0])
         self.steps.append(step)
         self.step += 1
-
-
+    def generate_random_code(self,allow_duplicate):
+        no_of_colour = len(state.colours)-1
+        if allow_duplicate:
+            self.code = random.choices(range(1,no_of_colour+1),k=state.col)
+        else:
+            self.code = random.sample(range(1,no_of_colour+1),k=state.col)

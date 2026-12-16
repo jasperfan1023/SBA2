@@ -19,6 +19,6 @@ while running:
     screen.fill((255,255,255))
     canva.loop()
     size,pos = resizing(canva.get_size(),screen.get_size())
-    screen.blit(pygame.transform.scale(canva,size),pos)
+    screen.blit(pygame.transform.smoothscale(canva,size),pos)
     pygame.display.flip()
     clock.tick(60)
