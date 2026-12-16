@@ -53,7 +53,7 @@ class Object:
 class StartButton(Object):
     def __init__(self,size=(1000,200),pos=(220,980),colour=(255,255,255),text="Start"):
         super().__init__(size,pos,colour,text)
-        self.add_child(Object(colour=(255,0,0),text="Enter",rel_size=(0.2,0.2),rel_pos=(0.9,0.9),fontsize=30,shape="circle"))
+        #self.add_child(Object(colour=(255,0,0),text="Enter",rel_size=(0.2,0.2),rel_pos=(0.9,0.9),fontsize=30,shape="circle"))
         self.renderChild()
     def onClick(self,screen):
         state.current_screen = "GameScreen"
