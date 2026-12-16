@@ -20,6 +20,8 @@ class Board:
         return (f"Board(board=["+",".join(map(str,row))+"])")
     def index(self,i,j):
         return self.board[i][j]
+    def update(self,i,j,value):
+        self.board[i][j] = value
 class Game:
     def __init__(self,row=12,col=4,steps=None,code=None,state="playing"):
         self.row = row
@@ -34,6 +36,7 @@ class Game:
         self.guess_count = 0
         self.select_state = 0
         self.selected = None
+        self.current_row = self.row-self.guess_count-1
         if steps is None:
             pass
         else:

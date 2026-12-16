@@ -10,6 +10,7 @@ class Screen(pygame.Surface):
         for object in objects:
             self.objects.append(object)
     def loop(self):
+        self.fill((255,255,0))
         for object in self.objects:
             object.checkHover(self)
             object.draw(self)
