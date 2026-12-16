@@ -70,13 +70,15 @@ class Game:
         self.guess_count += 1
         self.step += 1
         self.steps.append((f"self.keyPegs[{self.guess_count}][0],self.keyPegs[{self.guess_count}][1] = {score}",f"self.keyPegs[{self.guess_count}][0] = -1\n,self.keyPegs[{self.guess_count}][1] = -1"))
-    def prev_step(self):
+    def undo(self):
         step = self.steps.pop()
         eval(step[1])
         self.undo.append(step)
-    def next_step(self):
+        self.step -= 1
+    def redo(self):
         step = self.undo.pop()
         eval(step[0])
         self.steps.append(step)
+        self.step += 1
 
 
