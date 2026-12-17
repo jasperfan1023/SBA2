@@ -138,14 +138,31 @@ class Row(Object):
         self.col = col
         for j in range(self.col):
             t = Pegs(self.row,j,game)
-            #t.rect = pygame.Rect(functions.distribute((self.rect[2],self.rect[3]),(self.rect[0],self.rect[1]),t.size,(self.col,1),(j,1)))
-            print(t,t.rect)
             self.add_child(t)
     def renderChild(self):
         for child in self.children:
             child.rect = pygame.Rect(functions.distribute((self.rect[2],self.rect[3]),(self.rect[0],self.rect[1]),child.size,(self.col,1),(child.col,0)))
             child.renderChild()
-            print(child.rect)
+class KeyPeg(Object):
+    def __init__(self,row,col,Game):
+        super().__init__(size=(50,50))
+        self.game = Game
+        self.row = row
+        self.col = col
+class KeyPegRow(Object):
+    def __init__(self,row,col,rel_pos,rel_size,Game):
+        super().__init__(rel_pos=rel_pos,rel_size=rel_size)
+        self.colour = (255,192,63)
+        self.row = row
+        self.col = col
+        for j in range(self.col):
+            self.add_child(KeyPeg(self.row,j,Game))
+    def renderChild(self):
+        row = 2
+        col = math.ceil(self.col/2)
+        for child in self.children:
+            child.rect = pygame.Rect(functions.distribute((self.rect[2],self.rect[3]),(self.rect[0],self.rect[1]),child.size,(col,row),(child.col//col,child.col%2)))
+            child.renderChild()
 class Board(Object):
     def __init__(self,Game):
         super().__init__(size=(1000,1800),pos=(220,180),colour=(100,100,100))
@@ -156,6 +173,8 @@ class Board(Object):
         for i in range(self.row):
             k = Row(row=i,col=self.col,rel_pos=(0,y*i),rel_size=(2/3,y),game=self.game)
             self.add_child(k)
+            t = KeyPegRow(row=i,col=self.col,rel_pos=(2/3,y*i),rel_size=(1/3,y),Game=self.game)
+            self.add_child(t)
         self.renderChild()
 
         
