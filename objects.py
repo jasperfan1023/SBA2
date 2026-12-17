@@ -56,9 +56,11 @@ class StartButton(Object):
         #self.add_child(Object(colour=(255,0,0),text="Enter",rel_size=(0.2,0.2),rel_pos=(0.9,0.9),fontsize=30,shape="circle"))
         self.renderChild()
     def onClick(self,screen):
-        state.current_screen = "GameScreen"
+        if state.current_screen == "StartScreen":
+            state.current_screen = "GameScreen"
+            state.current_game.state = "Playing"
     def draw(self,screen):
-        if state.game_state == "None":
+        if state.current_game.state == "None":
             self.text = "New Game"
         else:
             self.text = "Continue"
@@ -74,9 +76,11 @@ class Colours(Object):
         self.value = value
         self.game = Game
     def onClick(self, screen):
-        peg = self.game.selected
-        self.game.board.update(peg.row,peg.col,self.value)
-        self.game.select_state = 0
+        if self.game.select_state == 1:
+            peg = self.game.selected
+            #self.game.board.update(peg.row,peg.col,self.value)
+            self.game.update_board(peg.row,peg.col,self.value)
+            self.game.select_state = 0
 
 class ColourPlate(Object):
     def __init__(self,Game):
@@ -125,6 +129,8 @@ class Pegs(Object):
         #self.rect.height = self.rect.width
         self.colour = state.colours[self.game.board.index(self.row,self.col)]
         pygame.draw.rect(screen,self.colour,self.rect,border_radius=self.rect.height)
+        if self.selected:
+            pygame.draw.rect(screen,(255,255,255),self.rect,border_radius=self.rect.height,width=10)
         text = self.font.render(self.text,True,self.textcolour)
         textRect = text.get_rect()
         textRect.center = self.rect.center
@@ -165,7 +171,7 @@ class KeyPegRow(Object):
             child.renderChild()
 class Board(Object):
     def __init__(self,Game):
-        super().__init__(size=(1000,1800),pos=(220,180),colour=(100,100,100))
+        super().__init__(size=(800,1440),pos=(320,300),colour=(100,100,100))
         self.game = Game
         self.row = Game.row
         self.col = Game.col
@@ -176,7 +182,18 @@ class Board(Object):
             t = KeyPegRow(row=i,col=self.col,rel_pos=(2/3,y*i),rel_size=(1/3,y),Game=self.game)
             self.add_child(t)
         self.renderChild()
-
-        
+class Enter(Object):
+    def __init__(self,Game):
+        super().__init__(size=(400,100),pos=(0,0))
+        self.game = Game
+    def onClick(self, screen):
+        pass
+class Home(Object):
+    def __init__(self):
+        super().__init__(size=(200,200),pos=(0,0),text="home")
+    def onClick(self,screen):
+        if state.current_screen == "GameScreen":
+            state.current_game.state = "Paused"
+        state.current_screen = "StartScreen"
             
         

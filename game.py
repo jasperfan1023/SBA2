@@ -23,7 +23,7 @@ class Board:
     def update(self,i,j,value):
         self.board[i][j] = value
 class Game:
-    def __init__(self,row=12,col=4,steps=None,code=None,state="playing"):
+    def __init__(self,row=12,col=4,steps=None,code=None,state="None"):
         self.row = row
         self.col = col
         self.state = state
@@ -67,10 +67,11 @@ class Game:
                     code_check[j] = 0
                     correct_colour_only += 1
         return (correct_colour_and_position,correct_colour_only)
-    def update_board(self,row,col,ori_colour,new_colour):
+    def update_board(self,row,col,new_colour):
+        ori_colour = self.board.index(row,col)
         if ori_colour == new_colour:
             return
-        self.board[row][col] = new_colour
+        self.board.update(row,col,new_colour)
         self.step += 1
         self.steps.append((f"self.board[{row}][{col}]={new_colour}",f"self.board[{row}][{col}]={ori_colour}"))
     def reveal_score(self,guess):

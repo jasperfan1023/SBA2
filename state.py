@@ -2,6 +2,7 @@ import pygame
 pygame.init()
 current_screen = "StartScreen"
 game_state = "None"
+current_game = None
 colours = {
     -1: (127,127,127),
     1: (255,0,0),

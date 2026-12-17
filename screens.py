@@ -6,10 +6,14 @@ class Screen(pygame.Surface):
     def __init__(self,size=(1440,2160)):
         super().__init__(size,flags=pygame.SRCALPHA)
         self.objects = []
+        self.prev_screen = None
     def add_objects(self,*objects):
         for object in objects:
             self.objects.append(object)
     def loop(self):
+        if self.prev_screen != state.current_screen:
+            self.onOpen()
+            self.prev_screen = state.current_screen
         self.fill((255,255,0))
         for object in self.objects:
             object.checkHover(self)
@@ -17,10 +21,11 @@ class Screen(pygame.Surface):
     def onClick(self,mouse_pos):
         for object in self.objects:
             object.checkClick(self,mouse_pos)
+    def onOpen(self):
+        pass
 class StartScreen(Screen):
     def __init__(self):
         super().__init__()
-        
         self.add_objects(objects.StartButton())
 class GameScreen(Screen):
     def __init__(self):
@@ -28,18 +33,22 @@ class GameScreen(Screen):
         self.new_game()
         board = objects.Board(self.game)
         colourPlate = objects.ColourPlate(self.game)
-        self.objects = []
-        self.add_objects(board,colourPlate)
+        homeButton = objects.Home()
+        self.add_objects(board,colourPlate,homeButton)
     def new_game(self):
         self.game = game.Game(state.row,state.col)
+        state.current_game = self.game
         self.game.generate_random_code(state.allow_duplicates)
+class GameOverScreen(Screen):
+    def __init__(self):
+        super().__init__()
 class SettingScreen(Screen):
     def __init__(self):
         super().__init__()
 pygame.init()
-screens = {"Screen": Screen(),
-           "StartScreen": StartScreen(),
-           "GameScreen": GameScreen()
+screens = {"StartScreen": StartScreen(),
+           "GameScreen": GameScreen(),
+           "GameOverScreen": GameOverScreen()
            }
 def get_current_screen():
     return screens[state.current_screen]
