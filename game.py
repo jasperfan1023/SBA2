@@ -22,6 +22,8 @@ class Board:
         return self.board[i][j]
     def update(self,i,j,value):
         self.board[i][j] = value
+    def get_row(self,i):
+        return self.board[i]
 class Game:
     def __init__(self,row=12,col=4,steps=None,code=None,state="None"):
         self.row = row
@@ -37,6 +39,7 @@ class Game:
         self.select_state = 0
         self.selected = None
         self.current_row = self.row-self.guess_count-1
+        self.guess_state = "Enter"
         if steps is None:
             pass
         else:
@@ -47,9 +50,13 @@ class Game:
         if len(guess) == len(self.code):
             return True
         return False
-    def compare(self,guess):
+    def compare(self):
+        guess = self.board.get_row(self.current_row)
         if self.code is None:
             return False
+        for peg in guess:
+            if peg == -1:
+                return False
         length = len(guess)
         guess_check = [0]*length
         code_check = [0]*length
@@ -66,18 +73,22 @@ class Game:
                     guess_check[i] = 1
                     code_check[j] = 0
                     correct_colour_only += 1
-        return (correct_colour_and_position,correct_colour_only)
+        self.keyPegs.update(self.current_row,0,correct_colour_and_position)
+        self.keyPegs.update(self.current_row,1,correct_colour_only)
+        self.guess_count += 1
+        self.current_row = self.row-self.guess_count-1
+        return True
     def update_board(self,row,col,new_colour):
         ori_colour = self.board.index(row,col)
         if ori_colour == new_colour:
             return
         self.board.update(row,col,new_colour)
+        self.guess_state = "Enter"
         self.step += 1
         self.steps.append((f"self.board[{row}][{col}]={new_colour}",f"self.board[{row}][{col}]={ori_colour}"))
     def reveal_score(self,guess):
         score = self.compare(guess)
         self.keyPegs[self.guess_count][0],self.keyPegs[self.guess_count][1] = score
-        self.guess_count += 1
         self.step += 1
         self.steps.append((f"self.keyPegs[{self.guess_count}][0],self.keyPegs[{self.guess_count}][1] = {score}",f"self.keyPegs[{self.guess_count}][0] = -1\n,self.keyPegs[{self.guess_count}][1] = -1"))
     def undo(self):

@@ -31,10 +31,11 @@ class GameScreen(Screen):
     def __init__(self):
         super().__init__()
         self.new_game()
-        board = objects.Board(self.game)
-        colourPlate = objects.ColourPlate(self.game)
+        board = objects.Board()
+        colourPlate = objects.ColourPlate()
         homeButton = objects.Home()
-        self.add_objects(board,colourPlate,homeButton)
+        enterButton = objects.Enter()
+        self.add_objects(board,colourPlate,homeButton,enterButton)
     def new_game(self):
         self.game = game.Game(state.row,state.col)
         state.current_game = self.game
