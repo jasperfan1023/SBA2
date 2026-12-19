@@ -38,7 +38,6 @@ class Game:
         self.guess_count = 0
         self.select_state = 0
         self.selected = None
-        self.current_row = self.row-self.guess_count-1
         self.guess_state = "Enter"
         if steps is None:
             pass
@@ -46,6 +45,9 @@ class Game:
             for step in steps:
                 self.step += 1
                 self.steps.append(step)
+    @property
+    def current_row(self):
+        return self.row-self.guess_count-1
     def guess_validation(self,guess):
         if len(guess) == len(self.code):
             return True
@@ -71,13 +73,10 @@ class Game:
             for j in range(length):
                 if guess_check[i] == 0 and code_check[j] == 0 and guess[i] == self.code[j]:
                     guess_check[i] = 1
-                    code_check[j] = 0
+                    code_check[j] = 1
                     correct_colour_only += 1
-        self.keyPegs.update(self.current_row,0,correct_colour_and_position)
-        self.keyPegs.update(self.current_row,1,correct_colour_only)
         self.guess_count += 1
-        self.current_row = self.row-self.guess_count-1
-        return True
+        return (correct_colour_and_position,correct_colour_only)
     def update_board(self,row,col,new_colour):
         ori_colour = self.board.index(row,col)
         if ori_colour == new_colour:
@@ -86,24 +85,23 @@ class Game:
         self.guess_state = "Enter"
         self.step += 1
         self.steps.append((f"self.board[{row}][{col}]={new_colour}",f"self.board[{row}][{col}]={ori_colour}"))
-    def reveal_score(self,guess):
-        score = self.compare(guess)
-        self.keyPegs[self.guess_count][0],self.keyPegs[self.guess_count][1] = score
+    def reveal_score(self):
+        if not(score := self.compare()):
+            return False
+        self.keyPegs.update(self.current_row,0,score[0])
+        self.keyPegs.update(self.current_row,1,score[1])
         self.step += 1
         self.steps.append((f"self.keyPegs[{self.guess_count}][0],self.keyPegs[{self.guess_count}][1] = {score}",f"self.keyPegs[{self.guess_count}][0] = -1\n,self.keyPegs[{self.guess_count}][1] = -1"))
-    def undo(self):
-        step = self.steps.pop()
-        eval(step[1])
-        self.undo.append(step)
-        self.step -= 1
-    def redo(self):
-        step = self.undo.pop()
-        eval(step[0])
-        self.steps.append(step)
-        self.step += 1
+        if score[0] == self.col:
+            self.state = "Win"
+            state.current_screen = "GameOverScreen"
+        elif self.guess_count == self.row:
+            self.state = "Lose"
+            state.current_screen = "GameOverScreen"
     def generate_random_code(self,allow_duplicate):
         no_of_colour = len(state.colours)-1
         if allow_duplicate:
             self.code = random.choices(range(1,no_of_colour+1),k=state.col)
         else:
             self.code = random.sample(range(1,no_of_colour+1),k=state.col)
+        print("code:",self.code)
