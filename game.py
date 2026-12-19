@@ -1,5 +1,6 @@
 import random
 import state
+import functions
 class Board:
     def __init__(self,row=12,col=4,board=None):
         if board is None:

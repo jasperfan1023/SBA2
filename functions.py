@@ -50,7 +50,9 @@ def weighted_distribute(items,size1,pos1):
 class Timer:
     def __init__(self):
         self.time = 0 #in milisceonds
-        self.paused = True
+    @property
+    def paused(self):
+        return True
     @property
     def time_in_seconds(self):
         return self.time//1000
@@ -62,4 +64,5 @@ class Timer:
     def minute(self):
         return self.time_in_seconds//60
     @property
-    def 
+    def second(self):
+        return self.time_in_seconds%60
