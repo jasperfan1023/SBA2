@@ -1,5 +1,4 @@
 import pygame
-from functions import mouse_pos_cal
 import state
 import math
 import random
@@ -240,8 +239,14 @@ class Pause(Object):
     def __init__(self):
         super().__init__(size=(200,200),pos=(1240,0),text="pause")
     def onClick(self,screen):
-        if state.current_screen == "GameScreen":
+        if state.current_screen == "GameScreen" and state.current_game.state == "Playing":
             state.current_game.state = "Paused"
         state.current_screen = "GamePausedScreen"
-            
-        
+class Continue(Object):
+    def __init__(self):
+        super().__init__(size=(200,200),pos=(1240,0),text="continue")
+    def onClick(self,screen):
+        if state.current_screen == "GamePausedScreen" and state.current_game.state == "Paused":
+            state.current_game.state = "Playing"
+        state.current_screen = "GameScreen"
+

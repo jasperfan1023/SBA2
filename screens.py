@@ -1,5 +1,5 @@
 import pygame
-import objects
+import UIobjects
 import state
 import game
 class Screen(pygame.Surface):
@@ -27,16 +27,16 @@ class Screen(pygame.Surface):
 class StartScreen(Screen):
     def __init__(self):
         super().__init__()
-        self.add_objects(objects.StartButton())
+        self.add_objects(UIobjects.StartButton())
 class GameScreen(Screen):
     def __init__(self):
         super().__init__()
         self.new_game()
-        self.add_objects(objects.Board(),
-                         objects.ColourPlate(),
-                         objects.Home(),
-                         objects.Enter(),
-                         objects.Pause()
+        self.add_objects(UIobjects.Board(),
+                         UIobjects.ColourPlate(),
+                         UIobjects.Home(),
+                         UIobjects.Enter(),
+                         UIobjects.Pause()
                          )
     def new_game(self):
         self.game = game.Game(state.row,state.col)

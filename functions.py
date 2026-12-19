@@ -45,3 +45,21 @@ def weighted_distribute(items,size1,pos1):
     for item in items:
         total_weight += item.weight
     
+
+
+class Timer:
+    def __init__(self):
+        self.time = 0 #in milisceonds
+        self.paused = True
+    @property
+    def time_in_seconds(self):
+        return self.time//1000
+    def update(self,dt):
+        if self.paused:
+            return
+        self.time += dt
+    @property
+    def minute(self):
+        return self.time_in_seconds//60
+    @property
+    def 
