@@ -8,7 +8,7 @@ class Screen(pygame.Surface):
     def onInit(self):
         self.items = {}
     def loop(self):
-        self.fill("#FFFFFF")
+        self.fill("#87CEEB")
         for name,item in self.items.items():
             item.loop(self)
     def onClick(self):
@@ -37,5 +37,13 @@ class SettingScreen(Screen):
 class GameScreen(Screen):
     def onInit(self):
         self.items = {
-            
+            "PauseButton": Button(self.manager.pause_game,
+                                  (1250,20,100,100),
+                                  "Pause",
+                                  image="Pause",
+                                  draw=(1,0,0,0)
+                                  ),
+            "Clock": Clock(self.manager.get_timer_time,(270,20,900,150))
         }
+class PausedScreen(Screen):
+    pass

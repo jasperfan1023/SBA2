@@ -1,6 +1,7 @@
 import pygame
+import calculations
 class Display:
-    def __init__(self,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",hoverColour="#D3D3D3",border_radius=-1,width=0):
+    def __init__(self,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,draw=(0,1,1,1)):
         self.rect = pygame.Rect(rect)
         self.text = text
         self.textColour = textColour
@@ -8,8 +9,14 @@ class Display:
         self.hoverColour = hoverColour
         self.border_radius = border_radius
         self.width = width
+        self.font = pygame.font.SysFont("arial",fontsize)
+        if image != None: self.image = pygame.image.load_sized_svg(f"images/{image}.svg",self.rect.size).convert_alpha()
+        self.drawImage = draw[0]
+        self.drawRect = draw[1]
+        self.drawText = draw[2]
+        self.drawHover = draw[3]
     def draw_text(self,screen):
-        text = self.font.render(self.text,True,self.textcolour)
+        text = self.font.render(self.text,True,self.textColour)
         textRect = text.get_rect()
         textRect.center = self.rect.center
         screen.blit(text,textRect)
@@ -17,10 +24,23 @@ class Display:
         pygame.draw.rect(screen,self.colour,self.rect)
     def draw_hover(self,screen):
         pygame.draw.rect(screen,self.hoverColour,self.rect,width=self.width,border_radius=self.border_radius)
+    def draw_image(self,screen):
+        screen.blit(self.image,self.rect)
+    def loop(self,screen):
+        if self.drawRect:
+            self.draw(screen)
+        if self.rect.collidepoint(screen.manager.mouse_pos) and self.drawHover:
+            self.draw_hover(screen)
+        if self.drawImage:
+            self.draw_image(screen)
+        if self.drawText:
+            self.draw_text(screen)
+    def checkClick(self,screen):
+        pass
         
 class Button(Display):
-    def __init__(self,onClick,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",hoverColour="#D3D3D3",disableColour="#D3D3D3"):
-        super().__init__(rect,text,colour,textColour)
+    def __init__(self,onClick,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,disableColour="#D3D3D3",draw=(0,1,1,1)):
+        super().__init__(rect,text,colour,textColour,fontsize=fontsize,hoverColour=hoverColour,border_radius=border_radius,width=width,image=image,draw=draw)
         self.onClick = onClick
         self.disable = False
         self.disableColour = disableColour
@@ -30,8 +50,42 @@ class Button(Display):
         else:
             colour = self.colour
         pygame.draw.rect(screen,colour,self.rect)
-    def checkClick(self,screen,mouse_pos):
+    def checkClick(self,screen):
+        mouse_pos = screen.manager.mouse_pos
         if not self.disable and self.rect.collidepoint(mouse_pos):
             self.onClick()
 
-
+class Clock:
+    def __init__(self,get_value,rect=(0,0,0,0),colour="#000000",border_radius=-1,value=(0,0)):
+        self.rect = pygame.Rect(rect)
+        self.colour = colour
+        self.border_radius = border_radius
+        self.value = value
+        self.get_value = get_value
+        self.images = {}
+        characters = ['0','1','2','3','4','5','6','7','8','9','colon']
+        for i in characters:
+            self.images[i] = pygame.image.load_sized_svg(f"images/{i}.svg",(self.rect.width/6,self.rect.height)).convert_alpha()
+        self.rects = []
+        for i in range(6):
+            self.rects.append((
+                self.rect.x + self.rect.width*i/6,
+                self.rect.y,
+                self.rect.width/6,
+                self.rect.height/6
+            ))
+    def draw(self,screen):
+        pygame.draw.rect(screen,self.colour,self.rect)
+        text = f"{self.value[0]%1000:03d}:{self.value[1]:02d}"
+        for i in range(6):
+            if text[i] == ":":
+                image = self.images["colon"]
+            else:
+                image = self.images[text[i]]
+            screen.blit(image,self.rects[i])
+    
+    def loop(self,screen):
+        self.value = self.get_value()
+        self.draw(screen)
+    def checkClick(self,screen):
+        pass

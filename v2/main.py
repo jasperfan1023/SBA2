@@ -1,8 +1,7 @@
 import gameManager
 import pygame
-
+pygame.init()
 Game = gameManager.GameManager()
-Game.init()
 running = True
 while running:
     running = Game.loop()
