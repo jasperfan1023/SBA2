@@ -24,7 +24,7 @@ class Game:
         self.row = manager.settings["row"]
         self.col = manager.settings["col"]
         self.colours = manager.settings["colours"]
-        self.allow_duplicate = manager.allow_duplicate
+        self.allow_duplicate = manager.settings["allow_duplicates"]
         self.generate_random_code(self.colours,self.col,self.allow_duplicate)
         self.board = Board(self.row,self.col)
         self.keyPegs = Board(self.row,2)

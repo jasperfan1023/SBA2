@@ -2,6 +2,7 @@ import game
 import screens
 import pygame
 from calculations import *
+from timer import Timer
 class GameManager:
     def __init__(self):
         self.game = None
@@ -9,11 +10,21 @@ class GameManager:
             "row": 12,
             "col": 4,
             "allow_duplicates": False,
-            "colours": {}
+            "colours": ["#D3D3D3",
+                        "#FF0000",
+                        "#FFA500",
+                        "#FFFF00",
+                        "#00FF00",
+                        "#87CEEB",
+                        "#0000FF",
+                        "#8F00FF",
+                        "#FFC0CB"]
         }
         self.current_screen = "StartScreen"
         self.screens = {
-            "StartScreen": screens.StartScreen(self)
+            "StartScreen": screens.StartScreen(self),
+            "GameScreen": screens.GameScreen(self),
+            "SettingScreen": screens.SettingScreen(self)
         }
 
         self.init()
@@ -22,15 +33,18 @@ class GameManager:
         return self.screens[self.current_screen]
     def new_game(self):
         self.game = game.Game(self)
+        self.changeScreen("GameScreen")
+        self.timer.reset()
     def changeScreen(self,target):
         self.current_screen = target
     def init(self):
-        pygame.init()
         self.screen = pygame.display.set_mode((500,500),pygame.RESIZABLE)
         pygame.display.set_caption("Mastermind")
         self.clock = pygame.time.Clock()
         self.dt = 0 
         self.mouse_pos = (-1,-1)
+        self.timer = Timer()
+        self.timer.resume()
     def loop(self):
         canva = self.get_screen
         self.mouse_pos = mouse_pos_cal(canva.get_size(),self.screen.get_size(),pygame.mouse.get_pos())
@@ -39,10 +53,19 @@ class GameManager:
                 return False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 canva.onClick()
-        self.screen.fill("#FFFFFF")
+        self.screen.fill("#000000")
         canva.loop()
         size,pos = resizing(canva.get_size(),self.screen.get_size())
         self.screen.blit(pygame.transform.smoothscale(canva,size),pos)
         pygame.display.flip()
         self.dt = self.clock.tick(60)
+        self.timer.update(self.dt)
         return True
+
+
+
+
+
+
+
+
