@@ -3,15 +3,16 @@ import screens
 import pygame
 from calculations import *
 from timer import Timer
+import json
 class GameManager:
     def __init__(self):
         self.game = None
+        self.past_game = None
         self.settings = {
             "row": 12,
             "col": 4,
             "allow_duplicates": False,
-            "colours": ["#D3D3D3",
-                        "#FF0000",
+            "colours": ["#FF0000",
                         "#FFA500",
                         "#FFFF00",
                         "#00FF00",
@@ -33,7 +34,7 @@ class GameManager:
         self.dt = 0 
         self.mouse_pos = (-1,-1)
         self.timer = Timer()
-        self.timer.resume()
+        self.load_game()
     @property
     def get_screen(self):
         return self.screens[self.current_screen]
@@ -42,17 +43,18 @@ class GameManager:
         self.mouse_pos = mouse_pos_cal(canva.get_size(),self.screen.get_size(),pygame.mouse.get_pos())
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return False
+                self.save_and_quit()
             if event.type == pygame.MOUSEBUTTONDOWN:
+                print(self.mouse_pos)
                 canva.onClick()
-        self.screen.fill("#000000")
+        self.screen.fill("#87CEEB")
         canva.loop()
         size,pos = resizing(canva.get_size(),self.screen.get_size())
         self.screen.blit(pygame.transform.smoothscale(canva,size),pos)
         pygame.display.flip()
         self.dt = self.clock.tick(60)
         self.timer.update(self.dt)
-        return True
+        
 
 
 
@@ -60,14 +62,54 @@ class GameManager:
         self.game = game.Game(self)
         self.changeScreen("GameScreen")
         self.timer.reset()
+        self.timer.resume()
+    def load_game(self):
+        pass
     def changeScreen(self,target):
         self.current_screen = target
     def pause_game(self):
         self.timer.pause()
         self.changeScreen("PausedScreen")
+    def continue_game(self):
+        self.timer.resume()
+        self.changeScreen("GameScreen")
     def get_timer_time(self):
         return (self.timer.minute,self.timer.second)
-
+    def have_past_game(self):
+        if self.past_game == None:
+            return False
+        return True
+    def dump_current_game(self):
+        return {
+            "board": [self.game.board.get_row(i) for i in range(self.game.row)],
+            "keyPegs": [self.game.keyPegs.get_row(i) for i in range(self.game.row)],
+            "guess_count": self.game.guess_count,
+            "colours": self.game.colours,
+            "code": self.game.code,
+            "row": self.game.row,
+            "col": self.game.col,
+            "allow_duplicate": self.game.allow_duplicate,
+            "time": self.timer.time
+        }
+    def save_and_quit(self):
+        if self.game == None:
+            exit()
+        with open("save.json","w") as file:
+            json.dump(self.dump_current_game(),file)
+        exit()
+    def load_game(self):
+        try:
+            with open("save.json","r") as file:
+                self.data = json.load(file)
+                self.past_game = game.Game.build_from_data(self.data,self)
+        except:
+            self.past_game = None
+            self.data = None
+    def resume_game(self):
+        self.game = self.past_game
+        self.changeScreen("GameScreen")
+        self.timer.reset(self.data["time"])
+        self.timer.resume()
 
 
 

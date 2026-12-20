@@ -1,6 +1,6 @@
 class Timer:
-    def __init__(self):
-        self.time = 0 #in milisceonds
+    def __init__(self,start_time=0):
+        self.time = start_time #in milisceonds
         self.paused = True
     def pause(self):
         self.paused = True
@@ -19,5 +19,5 @@ class Timer:
     @property
     def second(self):
         return self.time_in_seconds%60
-    def reset(self):
-        self.time = 0
+    def reset(self,start_time=0):
+        self.time = start_time

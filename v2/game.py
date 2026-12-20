@@ -20,15 +20,16 @@ class Board:
 
 
 class Game:
-    def __init__(self,manager):
-        self.row = manager.settings["row"]
-        self.col = manager.settings["col"]
-        self.colours = manager.settings["colours"]
-        self.allow_duplicate = manager.settings["allow_duplicates"]
-        self.generate_random_code(self.colours,self.col,self.allow_duplicate)
-        self.board = Board(self.row,self.col)
-        self.keyPegs = Board(self.row,2)
-        self.guess_count = 0
+    def __init__(self,manager,load_data=False):
+        if load_data == False:
+            self.row = manager.settings["row"]
+            self.col = manager.settings["col"]
+            self.colours = manager.settings["colours"]
+            self.allow_duplicate = manager.settings["allow_duplicates"]
+            self.generate_random_code(self.colours,self.col,self.allow_duplicate)
+            self.board = Board(self.row,self.col)
+            self.keyPegs = Board(self.row,2)
+            self.guess_count = 0
     @property
     def current_row(self):
         return self.row-self.guess_count-1
@@ -82,3 +83,17 @@ class Game:
         self.keyPegs.update(self.current_row,0,score[0])
         self.keyPegs.update(self.current_row,1,score[1])
         self.guess_count += 1
+
+
+    @classmethod
+    def build_from_data(cls,data,manager):
+        t = cls(manager,True)
+        t.row = data["row"]
+        t.col = data["col"]
+        t.colours = data["colours"]
+        t.allow_duplicate = data["allow_duplicate"]
+        t.board = Board(t.row,t.col,data["board"])
+        t.keyPegs = Board(t.row,t.col,data["keyPegs"])
+        t.code = data["code"]
+        t.guess_count = data["guess_count"]
+        return t

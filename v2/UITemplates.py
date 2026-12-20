@@ -39,22 +39,41 @@ class Display:
         pass
         
 class Button(Display):
-    def __init__(self,onClick,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,disableColour="#D3D3D3",draw=(0,1,1,1)):
+    def __init__(self,onClick,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,disableColour="#E0E0E0",disableTextColour="#9E9E9E",draw=(0,1,1,1)):
         super().__init__(rect,text,colour,textColour,fontsize=fontsize,hoverColour=hoverColour,border_radius=border_radius,width=width,image=image,draw=draw)
         self.onClick = onClick
         self.disable = False
         self.disableColour = disableColour
+        self.disableTextColour = disableTextColour
     def draw(self,screen):
         if self.disable:
             colour = self.disableColour
         else:
             colour = self.colour
         pygame.draw.rect(screen,colour,self.rect)
+    def draw_text(self,screen):
+        if self.disable:
+            textColour = self.disableTextColour
+        else:
+            textColour = self.textColour
+        text = self.font.render(self.text,True,textColour)
+        textRect = text.get_rect()
+        textRect.center = self.rect.center
+        screen.blit(text,textRect)
     def checkClick(self,screen):
         mouse_pos = screen.manager.mouse_pos
         if not self.disable and self.rect.collidepoint(mouse_pos):
             self.onClick()
-
+class MagicButton(Button):
+    def __init__(self,onClick,get_value,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,disableColour="#D3D3D3",disableTextColour="#9E9E9E",draw=(0,1,1,1)):
+        super().__init__(onClick=onClick,rect=rect,text=text,colour=colour,textColour=textColour,fontsize=fontsize,hoverColour=hoverColour,border_radius=border_radius,width=width,image=image,disableColour=disableColour,disableTextColour=disableTextColour,draw=draw)
+        self.get_value = get_value
+class ContinueButton(MagicButton):
+    def __init__(self,onClick,get_value,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,disableColour="#D3D3D3",disableTextColour="#9E9E9E",draw=(0,1,1,1)):
+        super().__init__(onClick=onClick,get_value=get_value,rect=rect,text=text,colour=colour,textColour=textColour,fontsize=fontsize,hoverColour=hoverColour,border_radius=border_radius,width=width,image=image,disableColour=disableColour,disableTextColour=disableTextColour,draw=draw)
+    def loop(self, screen):
+        self.disable = not self.get_value()
+        super().loop(screen)
 class Clock:
     def __init__(self,get_value,rect=(0,0,0,0),colour="#000000",border_radius=-1,value=(0,0)):
         self.rect = pygame.Rect(rect)
@@ -89,3 +108,12 @@ class Clock:
         self.draw(screen)
     def checkClick(self,screen):
         pass
+
+
+
+
+
+class Board(Display):
+    def __init__(self, rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 1, 1)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
+
