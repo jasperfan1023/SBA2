@@ -14,7 +14,7 @@ class Screen(pygame.Surface):
         if self.prev_screen != state.current_screen:
             self.onOpen()
             self.prev_screen = state.current_screen
-        self.fill((255,255,0))
+        self.fill("#87CEEB")
         for object in self.objects:
             object.loop()
             object.checkHover(self)
@@ -32,8 +32,10 @@ class GameScreen(Screen):
     def __init__(self):
         super().__init__()
         self.new_game()
-        self.add_objects(UIobjects.Board(),
-                         UIobjects.ColourPlate(),
+        self.board = UIobjects.Board()
+        self.colourPlate = UIobjects.ColourPlate()
+        self.add_objects(self.board,
+                         self.colourPlate,
                          UIobjects.Home(),
                          UIobjects.Enter(),
                          UIobjects.Pause()
@@ -45,17 +47,21 @@ class GameScreen(Screen):
 class GameOverScreen(Screen):
     def __init__(self):
         super().__init__()
+        
 class GamePausedScreen(Screen):
     def __init__(self):
         super().__init__()
 class SettingScreen(Screen):
     def __init__(self):
         super().__init__()
-pygame.init()
-screens = {"StartScreen": StartScreen(),
-           "GameScreen": GameScreen(),
-           "GameOverScreen": GameOverScreen(),
-           "GamePausedScreen": GamePausedScreen()
-           }
-def get_current_screen():
-    return screens[state.current_screen]
+
+
+class Screens:
+    def __init__(self):
+        self.screen_list = {"StartScreen": StartScreen(),
+            "GameScreen": GameScreen(),
+            "GameOverScreen": GameOverScreen(),
+            "GamePausedScreen": GamePausedScreen()
+            }
+    def get_screen(self):
+        return self.screen_list[state.current_screen]

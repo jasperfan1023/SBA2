@@ -4,7 +4,7 @@ import math
 import random
 import functions
 class Object:
-    def __init__(self,size=(0,0),pos=(0,0),colour=(255,255,255),text="",textcolour=(0,0,0),fontsize=50,children=[],rel_size=(0,0),rel_pos=(0,0),shape="rect"):
+    def __init__(self,size=(0,0),pos=(0,0),colour="#FFFFFF",text="",textcolour="#000000",fontsize=50,children=[],rel_size=(0,0),rel_pos=(0,0),shape="rect"):
         self.pos = pos
         self.size = size
         self.colour = colour
@@ -16,9 +16,13 @@ class Object:
         self.rel_pos = rel_pos
         self.rel_size = rel_size
         self.shape = shape
+        self.image = None
     def add_child(self,child):
         self.children.append(child)    
     def draw(self,screen):
+        if self.image != None:
+            screen.blit(self.image,self.rect)
+            return
         if self.shape == "rect":
             pygame.draw.rect(screen,self.colour,self.rect)
         if self.shape == "circle":
@@ -52,7 +56,7 @@ class Object:
         pass
 
 class StartButton(Object):
-    def __init__(self,size=(1000,200),pos=(220,980),colour=(255,255,255),text="Start"):
+    def __init__(self,size=(1000,200),pos=(220,980),colour="#FFFFFF",text="New Game"):
         super().__init__(size,pos,colour,text)
         #self.add_child(Object(colour=(255,0,0),text="Enter",rel_size=(0.2,0.2),rel_pos=(0.9,0.9),fontsize=30,shape="circle"))
         self.renderChild()
@@ -60,17 +64,6 @@ class StartButton(Object):
         if state.current_screen == "StartScreen":
             state.current_screen = "GameScreen"
             state.current_game.state = "Playing"
-    def draw(self,screen):
-        if state.current_game.state == "None":
-            self.text = "New Game"
-        else:
-            self.text = "Continue"
-        pygame.draw.rect(screen,self.colour,self.rect)
-        text = self.font.render(self.text,True,self.textcolour)
-        textRect = text.get_rect()
-        textRect.center = self.rect.center
-        screen.blit(text,textRect)
-        self.drawChild(screen)
 class Colours(Object):
     def __init__(self,value):
         super().__init__(colour=state.colours[value],size=(40,40))
@@ -132,7 +125,7 @@ class Pegs(Object):
         self.colour = state.colours[game.board.index(self.row,self.col)]
         pygame.draw.rect(screen,self.colour,self.rect,border_radius=self.rect.height)
         if self.selected:
-            pygame.draw.rect(screen,(255,255,255),self.rect,border_radius=self.rect.height,width=10)
+            pygame.draw.rect(screen,"#FFFFFF",self.rect,border_radius=self.rect.height,width=10)
         text = self.font.render(self.text,True,self.textcolour)
         textRect = text.get_rect()
         textRect.center = self.rect.center
@@ -141,7 +134,7 @@ class Pegs(Object):
 class Row(Object):
     def __init__(self,row,col,rel_pos,rel_size):
         super().__init__(rel_pos=rel_pos,rel_size=rel_size)
-        self.colour = (0xD7,0xC4,0xA3)
+        self.colour = "#BC7E3F"
         self.row = row
         self.col = col
         for j in range(self.col):
@@ -153,7 +146,7 @@ class Row(Object):
             child.renderChild()
     def draw(self,screen):
         if self.row == state.current_game.current_row:
-            colour = tuple(map(lambda x: min(255,x+30),self.colour))
+            colour = pygame.Color(self.colour).lerp("#FFFFFF",0.5)
         else:
             colour = self.colour
         pygame.draw.rect(screen,colour,self.rect)
@@ -171,11 +164,11 @@ class KeyPeg(Object):
         self.rect.height = self.rect.width
         black,white = state.current_game.keyPegs.get_row(self.row)
         if self.col < black:
-            self.colour = (0,0,0)
+            self.colour = "#000000"
         elif self.col < black + white:
-            self.colour = (255,255,255)
+            self.colour = "#FFFFFF"
         else:
-            self.colour = (127,127,127)
+            self.colour = state.colours[-1]
         pygame.draw.rect(screen,self.colour,self.rect,border_radius=self.rect.height)
         text = self.font.render(self.text,True,self.textcolour)
         textRect = text.get_rect()
@@ -185,7 +178,7 @@ class KeyPeg(Object):
 class KeyPegRow(Object):
     def __init__(self,row,col,rel_pos,rel_size):
         super().__init__(rel_pos=rel_pos,rel_size=rel_size)
-        self.colour = (0xD7,0xC4,0xA3)
+        self.colour = "#BC7E3F"
         self.row = row
         self.col = col
         for j in range(self.col):
@@ -198,11 +191,15 @@ class KeyPegRow(Object):
             child.renderChild()
 class Board(Object):
     def __init__(self):
-        super().__init__(size=(1000,1600),pos=(220,300),colour=(100,100,100))
+        super().__init__(pos=(220,300))
         game = state.current_game
         self.row = game.row
         self.col = game.col
         y = 1/self.row
+        self.size,new_pos = functions.resizing((self.col*3/2,self.row),(1000,1600))
+        print(self.size,new_pos)
+        self.pos = (220+new_pos[0],300+new_pos[1])
+        self.rect = pygame.Rect(self.pos,self.size)
         for i in range(self.row):
             k = Row(row=i,col=self.col,rel_pos=(0,y*i),rel_size=(2/3,y))
             self.add_child(k)
@@ -231,10 +228,13 @@ class Enter(Object):
 class Home(Object):
     def __init__(self):
         super().__init__(size=(200,200),pos=(0,0),text="home")
+        self.image = pygame.image.load_sized_svg("images/Home.svg",(self.size)).convert_alpha()
     def onClick(self,screen):
         if state.current_screen == "GameScreen":
             state.current_game.state = "Paused"
         state.current_screen = "StartScreen"
+    def load_image(self):
+        self.image = pygame.image.load("images/Home.svg").convert_alpha()
 class Pause(Object):
     def __init__(self):
         super().__init__(size=(200,200),pos=(1240,0),text="pause")

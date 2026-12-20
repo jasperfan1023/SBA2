@@ -39,7 +39,7 @@ class Game:
         self.guess_count = 0
         self.select_state = 0
         self.selected = None
-        self.guess_state = "Enter"
+        self.guess_state = "Check"
         if steps is None:
             pass
         else:
@@ -76,7 +76,6 @@ class Game:
                     guess_check[i] = 1
                     code_check[j] = 1
                     correct_colour_only += 1
-        self.guess_count += 1
         return (correct_colour_and_position,correct_colour_only)
     def update_board(self,row,col,new_colour):
         ori_colour = self.board.index(row,col)
@@ -93,6 +92,7 @@ class Game:
         self.keyPegs.update(self.current_row,1,score[1])
         self.step += 1
         self.steps.append((f"self.keyPegs[{self.guess_count}][0],self.keyPegs[{self.guess_count}][1] = {score}",f"self.keyPegs[{self.guess_count}][0] = -1\n,self.keyPegs[{self.guess_count}][1] = -1"))
+        self.guess_count += 1
         if score[0] == self.col:
             self.state = "Win"
             state.current_screen = "GameOverScreen"
