@@ -34,7 +34,11 @@ class Game:
         return self.row-self.guess_count-1
     @property
     def state(self):
-        if self.current_row > 0 and self.keyPegs[self.current_row-1] == 
+        if self.current_row > 0 and self.keyPegs[self.current_row-1] == self.col:
+            return "Win"
+        if self.guess_count == self.row:
+            return "Lose"
+        return "Playing"
 
     
     def generate_random_code(self,colours,len,allow_duplicate):
