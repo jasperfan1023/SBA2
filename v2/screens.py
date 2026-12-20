@@ -41,7 +41,6 @@ class StartScreen(Screen):
         }
         self.image = pygame.image.load_sized_svg("images/Start.svg",(1440,2160)).convert_alpha()
     def loop(self):
-        self.fill("#87CEEB")
         self.blit(self.image,(0,0,1440,2160))
         super().loop()
 class SettingScreen(Screen):
@@ -50,12 +49,20 @@ class GameScreen(Screen):
     def onInit(self):
         self.items = {
             "PauseButton": Button(self.manager.pause_game,
-                                  (1250,50,100,100),
+                                  (1200,50,200,200),
                                   "Pause",
                                   image="Pause",
                                   draw=(1,0,0,0)
                                   ),
-            "Clock": Clock(self.manager.get_timer_time,(270,20,900,150))
+            "Clock": Clock(self.manager.get_timer_time,(270,20,900,150)),
+            "Home": Button(self.manager.home,
+                           (40,50,200,200),
+                           "Home",
+                           image="Home",
+                           draw=(1,0,0,0)
+                           ),
+            "Board": Board(onClick=None,rect=(120,300,1200,1600)),
+            "Peg-1": Pegs(onClick=None,rect=(0,0,1000,1000),width=100)
         }
 class PausedScreen(Screen):
     def onInit(self):
@@ -67,10 +74,16 @@ class PausedScreen(Screen):
                                       draw=(1,0,0,0)
                                       ),
                 "SaveButton": Button(self.manager.save_and_quit,
-                                  (1250,50,100,100),
+                                  (1200,50,200,200),
                                   "Save",
-                                  image=None,
-                                  draw=(0,1,1,1)
+                                  image="Quit",
+                                  draw=(1,0,0,0)
                                   ),
+                "Home": Button(self.manager.home,
+                                    (40,50,200,200),
+                                    "Home",
+                                    image="Home",
+                                    draw=(1,0,0,0)
+                                    ),
                 "Clock": Clock(self.manager.get_timer_time,(270,20,900,150))
             }

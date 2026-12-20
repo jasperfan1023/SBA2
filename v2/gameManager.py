@@ -79,6 +79,8 @@ class GameManager:
         if self.past_game == None:
             return False
         return True
+    def get_colour_at_index(self,i,j):
+        pass
     def dump_current_game(self):
         return {
             "board": [self.game.board.get_row(i) for i in range(self.game.row)],
@@ -106,10 +108,17 @@ class GameManager:
             self.past_game = None
             self.data = None
     def resume_game(self):
-        self.game = self.past_game
-        self.changeScreen("GameScreen")
-        self.timer.reset(self.data["time"])
-        self.timer.resume()
+        if self.game == None:
+            self.game = self.past_game
+            self.changeScreen("GameScreen")
+            self.timer.reset(self.data["time"])
+            self.timer.resume()
+        else:
+            self.changeScreen("GameScreen")
+            self.timer.resume()
+    def home(self):
+        self.timer.pause()
+        self.changeScreen("StartScreen")
 
 
 

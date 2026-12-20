@@ -21,7 +21,7 @@ class Display:
         textRect.center = self.rect.center
         screen.blit(text,textRect)
     def draw(self,screen):
-        pygame.draw.rect(screen,self.colour,self.rect)
+        pygame.draw.rect(screen,self.colour,self.rect,border_radius=self.border_radius)
     def draw_hover(self,screen):
         pygame.draw.rect(screen,self.hoverColour,self.rect,width=self.width,border_radius=self.border_radius)
     def draw_image(self,screen):
@@ -50,7 +50,7 @@ class Button(Display):
             colour = self.disableColour
         else:
             colour = self.colour
-        pygame.draw.rect(screen,colour,self.rect)
+        pygame.draw.rect(screen,colour,self.rect,border_radius=self.border_radius)
     def draw_text(self,screen):
         if self.disable:
             textColour = self.disableTextColour
@@ -108,12 +108,16 @@ class Clock:
         self.draw(screen)
     def checkClick(self,screen):
         pass
-
-
+class Pegs(MagicButton):
+    def __init__(self, onClick, get_value, rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#FFFFFF", width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
+        super().__init__(onClick, get_value, rect, text, colour, textColour, fontsize, hoverColour, rect[2], width, image, disableColour, disableTextColour, draw)
+    def loop(self, screen):
+        self.colour = self.get_value()
+        super().loop(screen)
 
 
 
 class Board(Display):
-    def __init__(self, rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 1, 1)):
+    def __init__(self, onClick,rect=(0,0,0,0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
         super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
-
+        self.onClick = onClick
