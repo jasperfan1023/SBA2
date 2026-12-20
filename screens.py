@@ -3,8 +3,9 @@ import UIobjects
 import state
 import game
 class Screen(pygame.Surface):
-    def __init__(self,size=(1440,2160)):
+    def __init__(self,manager,size=(1440,2160)):
         super().__init__(size,flags=pygame.SRCALPHA)
+        self.manager = manager
         self.objects = []
         self.prev_screen = None
     def add_objects(self,*objects):
@@ -25,13 +26,13 @@ class Screen(pygame.Surface):
     def onOpen(self):
         pass
 class StartScreen(Screen):
-    def __init__(self):
-        super().__init__()
-        self.add_objects(UIobjects.StartButton())
+    def __init__(self,manager):
+        super().__init__(manager)
+        self.add_objects(UIobjects.StartButton(onClick=self.manager.new_game))
 class GameScreen(Screen):
-    def __init__(self):
-        super().__init__()
-        self.new_game()
+    def __init__(self,manager):
+        super().__init__(manager)
+        self.game = state.current_game
         self.board = UIobjects.Board()
         self.colourPlate = UIobjects.ColourPlate()
         self.add_objects(self.board,
@@ -41,27 +42,32 @@ class GameScreen(Screen):
                          UIobjects.Pause()
                          )
     def new_game(self):
-        self.game = game.Game(state.row,state.col)
-        state.current_game = self.game
-        self.game.generate_random_code(state.allow_duplicates)
+        self.game = state.current_game
+        self.board = UIobjects.Board()
+        self.colourPlate = UIobjects.ColourPlate()
 class GameOverScreen(Screen):
-    def __init__(self):
-        super().__init__()
+    def __init__(self,manager):
+        super().__init__(manager)
         
 class GamePausedScreen(Screen):
-    def __init__(self):
-        super().__init__()
+    def __init__(self,manager):
+        super().__init__(manager)
 class SettingScreen(Screen):
-    def __init__(self):
-        super().__init__()
+    def __init__(self,manager):
+        super().__init__(manager)
 
 
 class Screens:
     def __init__(self):
-        self.screen_list = {"StartScreen": StartScreen(),
-            "GameScreen": GameScreen(),
-            "GameOverScreen": GameOverScreen(),
-            "GamePausedScreen": GamePausedScreen()
+        self.screen_list = {"StartScreen": StartScreen(self),
+            "GameScreen": GameScreen(self),
+            "GameOverScreen": GameOverScreen(self),
+            "GamePausedScreen": GamePausedScreen(self)
             }
     def get_screen(self):
         return self.screen_list[state.current_screen]
+    def new_game(self):
+        if state.current_screen == "StartScreen":
+            state.current_game = game.Game.new_game()
+            self.screen_list["GameScreen"].new_game()
+            state.current_screen = "GameScreen"

@@ -1,5 +1,3 @@
-import pygame
-pygame.init()
 current_screen = "StartScreen"
 game_state = "None"
 current_game = None
@@ -17,3 +15,4 @@ colours = {
 row = 12
 col = 4
 allow_duplicates = False
+game_history = {}

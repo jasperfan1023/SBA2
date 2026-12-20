@@ -3,8 +3,9 @@ import state
 import math
 import random
 import functions
+import game
 class Object:
-    def __init__(self,size=(0,0),pos=(0,0),colour="#FFFFFF",text="",textcolour="#000000",fontsize=50,children=[],rel_size=(0,0),rel_pos=(0,0),shape="rect"):
+    def __init__(self,size=(0,0),pos=(0,0),colour="#FFFFFF",text="",textcolour="#000000",fontsize=50,children=[],rel_size=(0,0),rel_pos=(0,0),shape="rect",onClick=None):
         self.pos = pos
         self.size = size
         self.colour = colour
@@ -17,6 +18,7 @@ class Object:
         self.rel_size = rel_size
         self.shape = shape
         self.image = None
+        self.on_click = onClick
     def add_child(self,child):
         self.children.append(child)    
     def draw(self,screen):
@@ -42,7 +44,8 @@ class Object:
         for child in self.children:
             child.checkClick(screen,mouse_pos)
     def onClick(self,screen):
-        pass
+        if self.on_click:
+            self.on_click()
     def checkHover(self,screen):
         for child in self.children:
             child.checkHover(screen)
@@ -56,14 +59,10 @@ class Object:
         pass
 
 class StartButton(Object):
-    def __init__(self,size=(1000,200),pos=(220,980),colour="#FFFFFF",text="New Game"):
-        super().__init__(size,pos,colour,text)
+    def __init__(self,size=(1000,200),pos=(220,980),colour="#FFFFFF",text="New Game",onClick=None):
+        super().__init__(size,pos,colour,text,onClick=onClick)
         #self.add_child(Object(colour=(255,0,0),text="Enter",rel_size=(0.2,0.2),rel_pos=(0.9,0.9),fontsize=30,shape="circle"))
         self.renderChild()
-    def onClick(self,screen):
-        if state.current_screen == "StartScreen":
-            state.current_screen = "GameScreen"
-            state.current_game.state = "Playing"
 class Colours(Object):
     def __init__(self,value):
         super().__init__(colour=state.colours[value],size=(40,40))
@@ -195,15 +194,17 @@ class Board(Object):
         game = state.current_game
         self.row = game.row
         self.col = game.col
-        y = 1/self.row
+        padding_y = 0.1/self.row
+        y = (1-padding_y*self.row)/self.row
+        padding_x = 0.01
         self.size,new_pos = functions.resizing((self.col*3/2,self.row),(1000,1600))
         print(self.size,new_pos)
         self.pos = (220+new_pos[0],300+new_pos[1])
         self.rect = pygame.Rect(self.pos,self.size)
         for i in range(self.row):
-            k = Row(row=i,col=self.col,rel_pos=(0,y*i),rel_size=(2/3,y))
+            k = Row(row=i,col=self.col,rel_pos=(0+padding_x,(y+padding_y)*i+padding_y),rel_size=(2/3-padding_x*2,y))
             self.add_child(k)
-            t = KeyPegRow(row=i,col=self.col,rel_pos=(2/3,y*i),rel_size=(1/3,y))
+            t = KeyPegRow(row=i,col=self.col,rel_pos=(2/3+padding_x,(y+padding_y)*i+padding_y),rel_size=(1/3-padding_x*2,y))
             self.add_child(t)
         self.renderChild()
     def checkClick(self,screen,mouse_pos):
@@ -238,6 +239,7 @@ class Home(Object):
 class Pause(Object):
     def __init__(self):
         super().__init__(size=(200,200),pos=(1240,0),text="pause")
+        self.image = pygame.image.load_sized_svg("images/Pause.svg",(self.size)).convert_alpha()
     def onClick(self,screen):
         if state.current_screen == "GameScreen" and state.current_game.state == "Playing":
             state.current_game.state = "Paused"

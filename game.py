@@ -106,3 +106,8 @@ class Game:
         else:
             self.code = random.sample(range(1,no_of_colour+1),k=state.col)
         print("code:",self.code)
+    @classmethod
+    def new_game(cls):
+        newGame = cls(row=state.row,col=state.col,steps=None,code=None,state="None")
+        newGame.generate_random_code(state.allow_duplicates)
+        return newGame
