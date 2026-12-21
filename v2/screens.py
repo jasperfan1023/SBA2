@@ -44,7 +44,10 @@ class StartScreen(Screen):
         self.blit(self.image,(0,0,1440,2160))
         super().loop()
 class SettingScreen(Screen):
-    pass
+    def onInit(self):
+        self.items = {
+            "HomeButton": Button(self.manager.home,(40,50,200,200),"Home",image="Home",(1,0,0,0))
+        }
 class GameScreen(Screen):
     def onInit(self):
         self.items = {
