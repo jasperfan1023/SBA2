@@ -3,24 +3,13 @@ import screens
 import pygame
 from calculations import *
 from timer import Timer
+from UITemplates import Board
 import json
 class GameManager:
     def __init__(self):
         self.game = None
         self.past_game = None
-        self.settings = {
-            "row": 12,
-            "col": 4,
-            "allow_duplicates": False,
-            "colours": ["#FF0000",
-                        "#FFA500",
-                        "#FFFF00",
-                        "#00FF00",
-                        "#87CEEB",
-                        "#0000FF",
-                        "#8F00FF",
-                        "#FFC0CB"]
-        }
+        self.load_settings()
         self.current_screen = "StartScreen"
         self.screen = pygame.display.set_mode((500,500),pygame.RESIZABLE)
         self.screens = {
@@ -35,6 +24,8 @@ class GameManager:
         self.mouse_pos = (-1,-1)
         self.timer = Timer()
         self.load_game()
+        self.selected_peg = None
+        self.select_state = 0
     @property
     def get_screen(self):
         return self.screens[self.current_screen]
@@ -46,21 +37,22 @@ class GameManager:
                 self.save_and_quit()
             if event.type == pygame.MOUSEBUTTONDOWN:
                 print(self.mouse_pos)
+                print(self.selected_peg,self.select_state)
                 canva.onClick()
         self.screen.fill("#87CEEB")
         canva.loop()
-        size,pos = resizing(canva.get_size(),self.screen.get_size())
-        self.screen.blit(pygame.transform.smoothscale(canva,size),pos)
+        width,height,x,y = resizing(canva.get_size(),self.screen.get_size())
+        self.screen.blit(pygame.transform.smoothscale(canva,(width,height)),(x,y))
         pygame.display.flip()
         self.dt = self.clock.tick(60)
         self.timer.update(self.dt)
-        
 
 
 
     def new_game(self):
         self.game = game.Game(self)
         self.changeScreen("GameScreen")
+        self.screens["GameScreen"].items["Board"] = Board(manager=self,rect=(120,300,1200,1600))
         self.timer.reset()
         self.timer.resume()
         self.select_state = 0
@@ -79,8 +71,6 @@ class GameManager:
         if self.past_game == None:
             return False
         return True
-    def get_colour_at_index(self,i,j):
-        pass
     def dump_current_game(self):
         return {
             "board": [self.game.board.get_row(i) for i in range(self.game.row)],
@@ -98,7 +88,27 @@ class GameManager:
             exit()
         with open("save.json","w") as file:
             json.dump(self.dump_current_game(),file)
+        with open("settings.json","w") as file:
+            json.dump(self.settings,file)
         exit()
+    def load_settings(self):
+        try:
+            with open("settings.json","r") as file:
+                self.settings = json.load(file)
+        except:
+            self.settings = {
+                        "row": 12,
+                        "col": 4,
+                        "allow_duplicates": False,
+                        "colours": ["#FF0000",
+                                    "#FFA500",
+                                    "#FFFF00",
+                                    "#00FF00",
+                                    "#87CEEB",
+                                    "#0000FF",
+                                    "#8F00FF",
+                                    "#FFC0CB"],
+                    }
     def load_game(self):
         try:
             with open("save.json","r") as file:
@@ -111,6 +121,7 @@ class GameManager:
         if self.game == None:
             self.game = self.past_game
             self.changeScreen("GameScreen")
+            self.screens["GameScreen"].items["Board"] = Board(manager=self,rect=(120,300,1200,1600))
             self.timer.reset(self.data["time"])
             self.timer.resume()
             self.select_state = 0
@@ -129,7 +140,11 @@ class GameManager:
             return self.selected_peg
         return None
     def changeColor(self,value):
-        pass
+        if self.select_state == 1:
+            self.game.self.selected_peg.index
+    def get_colour(self,index):
+        return self.game.get_colour(index)
+
 
 
 

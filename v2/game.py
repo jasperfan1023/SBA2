@@ -84,6 +84,13 @@ class Game:
         self.keyPegs.update(self.current_row,1,score[1])
         self.guess_count += 1
 
+    def get_colour(self,index):
+        value = self.board.index(*index)
+        if value not in range(len(self.colours)):
+            return ("#D3D3D3")
+        else:
+            return self.colours[value]
+
 
     @classmethod
     def build_from_data(cls,data,manager):

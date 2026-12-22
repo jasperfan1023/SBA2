@@ -46,7 +46,7 @@ class StartScreen(Screen):
 class SettingScreen(Screen):
     def onInit(self):
         self.items = {
-            "HomeButton": Button(self.manager.home,(40,50,200,200),"Home",image="Home",(1,0,0,0))
+            "HomeButton": Button(self.manager.home,(40,50,200,200),"Home",image="Home",fontsize=100,draw=(1,0,0,0))
         }
 class GameScreen(Screen):
     def onInit(self):
@@ -64,8 +64,7 @@ class GameScreen(Screen):
                            image="Home",
                            draw=(1,0,0,0)
                            ),
-            "Board": Board(onClick=None,rect=(120,300,1200,1600)),
-            "Peg-1": Pegs(onClick=None,rect=(0,0,1000,1000),width=100)
+            "Board": None
         }
 class PausedScreen(Screen):
     def onInit(self):
