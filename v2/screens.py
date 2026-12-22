@@ -41,6 +41,7 @@ class StartScreen(Screen):
         }
         self.image = pygame.image.load_sized_svg("images/Start.svg",(1440,2160)).convert_alpha()
     def loop(self):
+        self.fill("#87CEEB")
         self.blit(self.image,(0,0,1440,2160))
         super().loop()
 class SettingScreen(Screen):
@@ -64,8 +65,12 @@ class GameScreen(Screen):
                            image="Home",
                            draw=(1,0,0,0)
                            ),
-            "Board": None
+            "Board": None,
+            "ColourPlate": None
         }
+    def loop(self):
+        self.fill("#87CEEB")
+        super().loop()
 class PausedScreen(Screen):
     def onInit(self):
             self.items = {

@@ -3,7 +3,7 @@ import screens
 import pygame
 from calculations import *
 from timer import Timer
-from UITemplates import Board
+from UITemplates import Board,ColourPlate
 import json
 class GameManager:
     def __init__(self):
@@ -53,6 +53,7 @@ class GameManager:
         self.game = game.Game(self)
         self.changeScreen("GameScreen")
         self.screens["GameScreen"].items["Board"] = Board(manager=self,rect=(120,300,1200,1600))
+        self.screens["GameScreen"].items["ColourPlate"] = ColourPlate(manager=self,get_value=self.get_selected)
         self.timer.reset()
         self.timer.resume()
         self.select_state = 0
@@ -122,6 +123,7 @@ class GameManager:
             self.game = self.past_game
             self.changeScreen("GameScreen")
             self.screens["GameScreen"].items["Board"] = Board(manager=self,rect=(120,300,1200,1600))
+            self.screens["GameScreen"].items["ColourPlate"] = ColourPlate(manager=self,get_value=self.get_selected)
             self.timer.reset(self.data["time"])
             self.timer.resume()
             self.select_state = 0

@@ -1,5 +1,6 @@
 import pygame
-import calculations
+from calculations import *
+import math
 class Display:
     def __init__(self,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,draw=(0,1,1,1)):
         self.rect = pygame.Rect(rect)
@@ -109,16 +110,66 @@ class Clock:
     def checkClick(self,screen):
         pass
 class Pegs(MagicButton):
-    def __init__(self, onClick, get_value, rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#FFFFFF", width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
-        super().__init__(onClick, get_value, rect, text, colour, textColour, fontsize, hoverColour, rect[2], width, image, disableColour, disableTextColour, draw)
+    def __init__(self, onClick, get_value,index = (0,0), rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#FFFFFF", width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
+        super().__init__(onClick, get_value, rect, text, colour, textColour, fontsize, hoverColour, int(rect[2]), width, image, disableColour, disableTextColour, draw)
+        self.index = index
     def loop(self, screen):
-        self.colour = self.get_value()
+        self.colour = self.get_value(self.index)  
+        super().loop(screen)
+        if self is screen.manager.selected_peg and screen.manager.select_state == 1:
+                    self.draw_selected(screen)
+    def draw_selected(self,screen):
+        pygame.draw.rect(screen,"#FFFFFF",self.rect,width=self.width,border_radius=self.border_radius)
+    def checkClick(self, screen):
+        mouse_pos = screen.manager.mouse_pos
+        if not self.disable and self.rect.collidepoint(mouse_pos):
+            self.onClick(self)
+        elif self is screen.manager.selected_peg and not self.rect.collidepoint(mouse_pos):
+            screen.manager.select_state = 0
+class PlateColours(Button):
+    def __init__(self, onClick, rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
+        super().__init__(onClick, rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, disableColour, disableTextColour, draw)
+
+class ColourPlate(Display):
+    def __init__(self, manager, get_value,rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 1, 1)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
+        self.game = manager.game
+        self.colours = dict(enumerate(self.game.colours))
+        self.get_value = get_value
+        self.row = math.ceil(math.sqrt(len(self.colours)/4))
+        self.col = math.ceil(len(self.colours)/self.row)
+        self.rect = pygame.Rect(0,0,self.col*(100),self.row*(100))
+    def loop(self,screen):
+        if (peg:=self.get_value()) != None:
+            self.rect = pygame.Rect(0,0,self.col*(100),self.row*(100))
+            self.rect.bottom = peg.rect.top
+        else:
+            self.rect = pygame.Rect(0,0,0,0)
         super().loop(screen)
 
 
 
-class Board(Display):
-    def __init__(self,onClick,manager,rect=(0,0,0,0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
-        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
-        self.onClick = onClick
 
+
+class Board(Display):
+    def __init__(self,manager,rect=(0,0,0,0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
+        self.game = manager.game
+        self.row = self.game.row
+        self.col = self.game.col
+        self.items = {}
+        for i in range(self.row):
+            for j in range(self.col):
+                self.items[f"Peg-{i}-{j}"] = Pegs(onClick=manager.select_peg,
+                                                  get_value=manager.get_colour,
+                                                  index=(i,j),
+                                                  rect=distribute((self.rect.width*2/3,self.rect.height),self.rect.topleft,(1,1),(self.col,self.row),(j,i),pad=(self.width/self.col/4,self.rect.height/self.row/4),resize=True),
+                                                  width = 10
+                                                  )
+    def loop(self, screen):
+        super().loop(screen)
+        for name,item in self.items.items():
+            item.loop(screen)
+    def checkClick(self,screen):
+        for name,item in self.items.items():
+            item.checkClick(screen)
