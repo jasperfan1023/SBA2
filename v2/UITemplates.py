@@ -118,6 +118,7 @@ class Pegs(MagicButton):
 
 
 class Board(Display):
-    def __init__(self, onClick,rect=(0,0,0,0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
+    def __init__(self,onClick,manager,rect=(0,0,0,0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
         super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
         self.onClick = onClick
+

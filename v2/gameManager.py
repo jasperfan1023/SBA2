@@ -63,8 +63,8 @@ class GameManager:
         self.changeScreen("GameScreen")
         self.timer.reset()
         self.timer.resume()
-    def load_game(self):
-        pass
+        self.select_state = 0
+        self.selected_peg = None
     def changeScreen(self,target):
         self.current_screen = target
     def pause_game(self):
@@ -113,12 +113,23 @@ class GameManager:
             self.changeScreen("GameScreen")
             self.timer.reset(self.data["time"])
             self.timer.resume()
+            self.select_state = 0
+            self.selected_peg = None
         else:
             self.changeScreen("GameScreen")
             self.timer.resume()
     def home(self):
         self.timer.pause()
         self.changeScreen("StartScreen")
+    def select_peg(self,peg):
+        self.selected_peg = peg
+        self.select_state = 1
+    def get_selected(self):
+        if self.select_state == 1:
+            return self.selected_peg
+        return None
+    def changeColor(self,value):
+        pass
 
 
 
