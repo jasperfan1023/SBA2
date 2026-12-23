@@ -26,7 +26,7 @@ class StartScreen(Screen):
                                   "Start new game",
                                   fontsize=100
                                   ),
-            "ContinueButton": ContinueButton(self.manager.resume_game,
+            "ContinueButton": DisableButton(self.manager.resume_game,
                                              self.manager.have_past_game,
                                   (220,1280,1000,200),
                                   "Continue last game",
@@ -41,7 +41,6 @@ class StartScreen(Screen):
         }
         self.image = pygame.image.load_sized_svg("images/Start.svg",(1440,2160)).convert_alpha()
     def loop(self):
-        self.fill("#87CEEB")
         self.blit(self.image,(0,0,1440,2160))
         super().loop()
 class SettingScreen(Screen):
@@ -65,12 +64,27 @@ class GameScreen(Screen):
                            image="Home",
                            draw=(1,0,0,0)
                            ),
+            
             "Board": None,
-            "ColourPlate": None
+            "ColourPlate": None,
+            "Enter": DisableButton(self.manager.guess,
+                                   self.manager.isGuessValid,
+                                   (320,1920,800,160),
+                                   "Guess",
+                                   fontsize=100,
+                                   width=30,
+                                   hoverColour="#FFFFFF"
+                                   )
+            
         }
     def loop(self):
-        self.fill("#87CEEB")
         super().loop()
+    def onClick(self):
+        self.items["PauseButton"].checkClick(self)
+        self.items["Home"].checkClick(self)
+        self.items["ColourPlate"].checkClick(self)
+        self.items["Board"].checkClick(self)
+        self.items["Enter"].checkClick(self)
 class PausedScreen(Screen):
     def onInit(self):
             self.items = {

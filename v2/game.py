@@ -47,13 +47,12 @@ class Game:
             self.code = random.choices(colours,k=len)
         else:
             self.code = random.sample(colours,k=len)
-
-    def compare(self):
+    def isGuessValid(self):
             guess = self.board.get_row(self.current_row)
             length = self.col
-            if not self.allow_duplicate:
-                if len(set(guess)) != self.length:
-                    return False
+            '''if not self.allow_duplicate:
+                if len(set(guess)) != length:
+                    return False'''
             if len(guess) != length:
                 return False
             if self.code is None:
@@ -61,6 +60,12 @@ class Game:
             for peg in guess:
                 if peg == -1:
                     return False
+            return True
+    def compare(self):
+            guess = self.board.get_row(self.current_row)
+            length = self.col
+            if not self.isGuessValid():
+                return False
             guess_check = [0]*length
             code_check = [0]*length
             correct_colour_and_position = 0

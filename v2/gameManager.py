@@ -52,7 +52,7 @@ class GameManager:
     def new_game(self):
         self.game = game.Game(self)
         self.changeScreen("GameScreen")
-        self.screens["GameScreen"].items["Board"] = Board(manager=self,rect=(120,300,1200,1600))
+        self.screens["GameScreen"].items["Board"] = Board(manager=self)
         self.screens["GameScreen"].items["ColourPlate"] = ColourPlate(manager=self,get_value=self.get_selected)
         self.timer.reset()
         self.timer.resume()
@@ -122,7 +122,7 @@ class GameManager:
         if self.game == None:
             self.game = self.past_game
             self.changeScreen("GameScreen")
-            self.screens["GameScreen"].items["Board"] = Board(manager=self,rect=(120,300,1200,1600))
+            self.screens["GameScreen"].items["Board"] = Board(manager=self)
             self.screens["GameScreen"].items["ColourPlate"] = ColourPlate(manager=self,get_value=self.get_selected)
             self.timer.reset(self.data["time"])
             self.timer.resume()
@@ -141,11 +141,18 @@ class GameManager:
         if self.select_state == 1:
             return self.selected_peg
         return None
-    def changeColor(self,value):
+    def changeColour(self,value):
         if self.select_state == 1:
-            self.game.self.selected_peg.index
+            self.game.board.update(*self.selected_peg.index,value)
+            self.select_state = 0
     def get_colour(self,index):
         return self.game.get_colour(index)
+    def isCurrentRow(self,row):
+        return row == self.game.current_row
+    def guess(self):
+        self.game.make_guess()
+    def isGuessValid(self):
+        return self.game.isGuessValid()
 
 
 
