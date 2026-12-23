@@ -72,8 +72,7 @@ class GameScreen(Screen):
                                    (320,1920,800,160),
                                    "Guess",
                                    fontsize=100,
-                                   width=30,
-                                   hoverColour="#FFFFFF"
+                                   width=30
                                    )
             
         }
