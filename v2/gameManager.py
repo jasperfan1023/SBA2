@@ -16,7 +16,8 @@ class GameManager:
                         "StartScreen": screens.StartScreen(self),
                         "GameScreen": screens.GameScreen(self),
                         "SettingScreen": screens.SettingScreen(self),
-                        "PausedScreen": screens.PausedScreen(self)
+                        "PausedScreen": screens.PausedScreen(self),
+                        "GameOverScreen": screens.GameOverScreen(self)
                         }
         pygame.display.set_caption("Mastermind")
         self.clock = pygame.time.Clock()
@@ -69,7 +70,7 @@ class GameManager:
     def get_timer_time(self):
         return (self.timer.minute,self.timer.second)
     def have_past_game(self):
-        if self.past_game == None:
+        if self.past_game == None and self.game == None:
             return False
         return True
     def dump_current_game(self):
@@ -88,7 +89,10 @@ class GameManager:
         if self.game == None:
             exit()
         with open("save.json","w") as file:
-            json.dump(self.dump_current_game(),file)
+            if self.game.state == "Playing":
+                json.dump(self.dump_current_game(),file)
+            else:
+                json.dump({},file)
         with open("settings.json","w") as file:
             json.dump(self.settings,file)
         exit()
@@ -98,7 +102,7 @@ class GameManager:
                 self.settings = json.load(file)
         except:
             self.settings = {
-                        "row": 12,
+                        "row": 1,
                         "col": 4,
                         "allow_duplicates": False,
                         "colours": ["#FF0000",
@@ -109,6 +113,7 @@ class GameManager:
                                     "#0000FF",
                                     "#8F00FF",
                                     "#FFC0CB"],
+                        "win_streak": 0
                     }
     def load_game(self):
         try:
@@ -128,6 +133,7 @@ class GameManager:
             self.timer.resume()
             self.select_state = 0
             self.selected_peg = None
+            self.past_game = None
         else:
             self.changeScreen("GameScreen")
             self.timer.resume()
@@ -151,8 +157,22 @@ class GameManager:
         return row == self.game.current_row
     def guess(self):
         self.game.make_guess()
+        if self.game.state != "Playing":
+            self.gameOver()
     def isGuessValid(self):
         return self.game.isGuessValid()
+    def gameOver(self):
+        #TODO: add save game history
+        if self.game.state == "Win":
+            self.settings["win_streak"] += 1
+        else:
+            self.settings["win_streak"] = 0
+        self.changeScreen("GameOverScreen")
+        #TODO: self.screens["GameOverScreen"].items["Code"] = Code()
+    def get_win_streak(self):
+        return self.settings["win_streak"]
+
+        
 
 
 

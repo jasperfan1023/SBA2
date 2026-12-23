@@ -77,6 +77,7 @@ class GameScreen(Screen):
             
         }
     def loop(self):
+        self.fill("#87CEEB")
         super().loop()
     def onClick(self):
         self.items["PauseButton"].checkClick(self)
@@ -107,3 +108,23 @@ class PausedScreen(Screen):
                                     ),
                 "Clock": Clock(self.manager.get_timer_time,(270,20,900,150))
             }
+class GameOverScreen(Screen):
+    def onInit(self):
+        self.items = {
+            "Home": Button(self.manager.home,
+                            (40,50,200,200),
+                            "Home",
+                            image="Home",
+                            draw=(1,0,0,0)
+                            ),
+            "startButton": Button(self.manager.new_game,
+                                  (220,980,1000,200),
+                                  "Start new game",
+                                  fontsize=100
+                                  ),
+            "Win_streak": MagicDisplay(self.manager.get_win_streak,
+                                  (220,1280,1000,200),
+                                  "Win streak: ",
+                                  fontsize=100
+                                  )
+        }

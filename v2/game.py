@@ -35,7 +35,7 @@ class Game:
         return self.row-self.guess_count-1
     @property
     def state(self):
-        if self.current_row > 0 and self.keyPegs[self.current_row-1] == self.col:
+        if self.current_row > 0 and self.keyPegs.index(self.current_row-1,0) == self.col:
             return "Win"
         if self.guess_count == self.row:
             return "Lose"
@@ -47,6 +47,7 @@ class Game:
             self.code = random.choices(colours,k=len)
         else:
             self.code = random.sample(colours,k=len)
+        print(self.code)
     def isGuessValid(self):
             guess = self.board.get_row(self.current_row)
             length = self.col
