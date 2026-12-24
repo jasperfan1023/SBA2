@@ -3,7 +3,7 @@ import screens
 import pygame
 from calculations import *
 from timer import Timer
-from UITemplates import Board,ColourPlate
+from UITemplates import Board,ColourPlate,Code
 import json
 import sqlite3
 from datetime import datetime
@@ -71,9 +71,26 @@ class GameManager:
     def get_timer_time(self):
         return (self.timer.minute,self.timer.second)
     def have_past_game(self):
-        if self.past_game == None and self.game == None:
+        if self.past_game == None and (self.game == None or self.game.state != "Playing"):
             return False
         return True
+    def gameover_message(self):
+        if self.game == None or self.game.state == "Playing":
+            return ""
+        if self.game.state == "Win":
+            return "You win!! The code is:"
+        if self.game.state == "Lose":
+            return "You lose... The code is:"
+    def gameover_message2(self):
+        if self.game == None or self.game.state == "Playing":
+            return ""
+        if self.game.state == "Win":
+            if self.game.guess_count == 1:
+                return "YOU GUESS IT In\n*ONE* GUESS!!!"
+            else:
+                return f"You guess it in {self.game.guess_count} guesses"
+        if self.game.state == "Lose":
+            return "Try harder next time..."
     def dump_current_game(self):
         return {
             "board": [self.game.board.get_row(i) for i in range(self.game.row)],
@@ -180,8 +197,12 @@ class GameManager:
             self.settings["win_streak"] += 1
         else:
             self.settings["win_streak"] = 0
+        if self.settings["Numbered_Pegs"]:
+            colours=self.game.get_code_numbered()
+        else:
+            colours=self.game.get_code()
+        self.screens["GameOverScreen"].items["Code"] = Code(colours=colours,draw=(0,0,0,0))
         self.changeScreen("GameOverScreen")
-        #TODO: self.screens["GameOverScreen"].items["Code"] = Code()
     def get_win_streak(self):
         return self.settings["win_streak"]
     def get_keyPeg(self,index):

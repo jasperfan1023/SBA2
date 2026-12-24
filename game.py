@@ -48,7 +48,6 @@ class Game:
             self.code = random.choices(range(no_of_colours),k=length)
         else:
             self.code = random.sample(range(no_of_colours),k=length)
-        print(self.code)
     def isGuessValid(self):
             guess = self.board.get_row(self.current_row)
             length = self.col
@@ -89,7 +88,6 @@ class Game:
             return False
         self.keyPegs.update(self.current_row,0,score[0])
         self.keyPegs.update(self.current_row,1,score[1])
-        print(score)
         self.guess_count += 1
 
     def get_colour(self,index):
@@ -98,6 +96,10 @@ class Game:
             return ("","#CDC8C6")
         else:
             return (f"{value+1}",self.colours[value])
+    def get_code_numbered(self):
+        return [(self.colours[i],str(i+1)) for i in self.code]
+    def get_code(self):
+        return [(self.colours[i],"") for i in self.code]
 
 
     @classmethod

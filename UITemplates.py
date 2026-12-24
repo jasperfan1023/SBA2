@@ -247,7 +247,22 @@ class Toggle(Button):
             self.image = self.image_Off
         super().loop(screen)
 class Code(Display):
-    def __init__(self,colours,rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 1, 1)):
+    def __init__(self,colours,rect=(180, 580, 1080, 200), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 1, 1)):
         super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
         self.colours = colours
-        
+        self.items = {}
+        for i,colour in enumerate(self.colours):
+            rect = distribute(self.rect.size,self.rect.topleft,(1,1),(len(self.colours),1),(i,0),(0,0),True)
+            self.items[f"Code-{i}"] = Display(
+                rect=rect,
+                colour=colour[0],
+                text=colour[1],
+                border_radius=int(rect[2]),
+                draw=(0,1,1,0),
+                fontsize=100,
+                textColour="#FFFFFF"
+            )
+    def loop(self, screen):
+        super().loop(screen)
+        for name,item in self.items.items():
+            item.loop(screen)

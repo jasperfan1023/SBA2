@@ -36,7 +36,13 @@ class StartScreen(Screen):
                                     (220,1580,1000,200),
                                     "Settings",
                                     fontsize=100
-                                    )
+                                    ),
+            "SaveButton": Button(self.manager.save_and_quit,
+                                                          (1200,50,200,200),
+                                                          "Save",
+                                                          image="Quit",
+                                                          draw=(1,0,0,0)
+                                                          )
             
         }
         self.image = pygame.image.load_sized_svg("images/Start.svg",(1440,2160)).convert_alpha()
@@ -132,15 +138,38 @@ class GameOverScreen(Screen):
                             image="Home",
                             draw=(1,0,0,0)
                             ),
+            "Box1": Display(rect=(120,380,1200,800),draw=(0,1,0,0)),
+            "Text1": MagicDisplay(
+                            get_value=self.manager.gameover_message,
+                            rect=(220,380,1000,200),
+                            draw=(0,0,1,0),
+                            fontsize=100),
+            "Text2": MagicDisplay(
+                                        get_value=self.manager.gameover_message2,
+                                        rect=(220,780,1000,200),
+                                        draw=(0,0,1,0),
+                                        fontsize=100),
             "startButton": Button(self.manager.new_game,
-                                  (220,980,1000,200),
+                                  (220,1280,1000,200),
                                   "Start new game",
                                   fontsize=100
                                   ),
             "Win_streak": MagicDisplay(self.manager.get_win_streak,
-                                  (220,680,1000,200),
+                                  (220,980,1000,200),
                                   "Win streak: ",
                                   fontsize=100,
                                   draw = (0,1,1,0),
-                                  )
+                                  ),
+            "Code": None,
+            "SaveButton": Button(self.manager.save_and_quit,
+                                              (1200,50,200,200),
+                                              "Save",
+                                              image="Quit",
+                                              draw=(1,0,0,0)
+                                              ),
+            "SettingButton": Button(lambda:self.manager.changeScreen("SettingScreen"),
+                                                (220,1580,1000,200),
+                                                "Settings",
+                                                fontsize=100
+                                                )
         }
