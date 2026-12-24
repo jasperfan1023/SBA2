@@ -35,18 +35,19 @@ class Game:
         return self.row-self.guess_count-1
     @property
     def state(self):
-        if self.current_row > 0 and self.keyPegs.index(self.current_row-1,0) == self.col:
+        if self.current_row < 11 and self.keyPegs.index(self.current_row+1,0) == self.col:
             return "Win"
         if self.guess_count == self.row:
             return "Lose"
         return "Playing"
 
     
-    def generate_random_code(self,colours,len,allow_duplicate):
+    def generate_random_code(self,colours,length,allow_duplicate):
+        no_of_colours = len(colours)
         if allow_duplicate:
-            self.code = random.choices(colours,k=len)
+            self.code = random.choices(range(no_of_colours),k=length)
         else:
-            self.code = random.sample(colours,k=len)
+            self.code = random.sample(range(no_of_colours),k=length)
         print(self.code)
     def isGuessValid(self):
             guess = self.board.get_row(self.current_row)
@@ -88,12 +89,13 @@ class Game:
             return False
         self.keyPegs.update(self.current_row,0,score[0])
         self.keyPegs.update(self.current_row,1,score[1])
+        print(score)
         self.guess_count += 1
 
     def get_colour(self,index):
         value = self.board.index(*index)
         if value not in range(len(self.colours)):
-            return ("#D3D3D3")
+            return ("#CDC8C6")
         else:
             return self.colours[value]
 

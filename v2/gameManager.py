@@ -5,6 +5,8 @@ from calculations import *
 from timer import Timer
 from UITemplates import Board,ColourPlate
 import json
+import sqlite3
+from datetime import datetime
 class GameManager:
     def __init__(self):
         self.game = None
@@ -37,10 +39,8 @@ class GameManager:
             if event.type == pygame.QUIT:
                 self.save_and_quit()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                print(self.mouse_pos)
-                print(self.selected_peg,self.select_state)
                 canva.onClick()
-        self.screen.fill("#87CEEB")
+        self.screen.fill("#AEC6FF")
         canva.loop()
         width,height,x,y = resizing(canva.get_size(),self.screen.get_size())
         self.screen.blit(pygame.transform.smoothscale(canva,(width,height)),(x,y))
@@ -171,6 +171,45 @@ class GameManager:
         #TODO: self.screens["GameOverScreen"].items["Code"] = Code()
     def get_win_streak(self):
         return self.settings["win_streak"]
+    def get_keyPeg(self,index):
+        row,col = index
+        black,white = self.game.keyPegs.get_row(row)
+        if col < black:
+            return "#000000"
+        if col < black + white:
+            return "#FFFFFF"
+        return "#CDC8C6"
+    def increaseRow(self):
+        self.settings["row"] += 1
+    def decreaseRow(self):
+        self.settings["row"] -= 1
+    def isRowOk(self):
+        return 1 <= self.settings <= 24
+    def increaseCol(self):
+        self.settings["row"] += 1
+    def decreaseCol(self):
+        self.settings["row"] -= 1
+    def isColOk(self):
+        return 1 <= self.settings <= 8
+    def store_game_history(self,something):
+        con = sqlite3.connect("game.db")
+        cursor = con.cursor()
+        cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS GAME
+                        (ID INTEGER PRIMARY KEY,
+                        CODE_LENGTH INTEGER NOT NULL,
+                        GUESS_COUNT INTERGER,
+                        TIME_SPENT TEXT,
+                        FINISH_TIME TEXT)
+                        """)
+        cursor.execute("""
+                        INSERT INTO GAME VALUE
+                        (?,?,?,?,?)
+                        """,
+                        ()
+                        )
+        cursor.commit()
+    
 
         
 

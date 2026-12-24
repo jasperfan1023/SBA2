@@ -77,7 +77,7 @@ class GameScreen(Screen):
             
         }
     def loop(self):
-        self.fill("#87CEEB")
+        self.fill("#AEC6FF")
         super().loop()
     def onClick(self):
         self.items["PauseButton"].checkClick(self)
@@ -123,8 +123,9 @@ class GameOverScreen(Screen):
                                   fontsize=100
                                   ),
             "Win_streak": MagicDisplay(self.manager.get_win_streak,
-                                  (220,1280,1000,200),
+                                  (220,680,1000,200),
                                   "Win streak: ",
-                                  fontsize=100
+                                  fontsize=100,
+                                  draw = (0,1,1,0),
                                   )
         }

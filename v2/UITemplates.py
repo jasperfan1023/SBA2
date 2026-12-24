@@ -155,7 +155,7 @@ class ColourPlate(Display):
             x,y,w,h = peg.rect
             self.rect = pygame.Rect(x-20,y-self.row*100-20,self.col*(100),self.row*(100))
             for i in self.plateColours:
-                i.rect = pygame.Rect(distribute(self.rect.size,self.rect.topleft,i.rect.size,(self.col,self.row),i.index,(0,0),True))
+                i.rect = pygame.Rect(distribute(self.rect.size,self.rect.topleft,i.rect.size,(self.col,self.row),i.index,(20,20),True))
         else:
             self.rect = pygame.Rect(0,0,0,0)
         if self.manager.select_state == 1:
@@ -179,13 +179,14 @@ class ColourPlate(Display):
 
 
 class Board(Display):
-    def __init__(self,manager,rect=(220,300,1000,1600), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
+    def __init__(self,manager,rect=(220,300,1000,1600), text="", colour="#E39979", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
         super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
         self.game = manager.game
         self.row = self.game.row
         self.col = self.game.col
         self.items = {}
         for i in range(self.row):
+            t = distribute((self.rect.width/3,self.rect.height),(self.rect.x+self.rect.width*2/3,self.rect.y),(1,1),(1,self.row),(0,i),pad=(10,10),resize=True)
             for j in range(self.col):
                 self.items[f"Peg-{i}-{j}"] = Pegs(onClick=manager.select_peg,
                                                   get_value=manager.get_colour,
@@ -194,6 +195,10 @@ class Board(Display):
                                                   rect=distribute((self.rect.width*2/3,self.rect.height),self.rect.topleft,(1,1),(self.col,self.row),(j,i),pad=(self.width/self.col/4,self.rect.height/self.row/4),resize=True),
                                                   width = 10
                                                   )
+                
+                self.items[f"KeyPeg-{i}-{j}"] = KeyPegs(get_value=manager.get_keyPeg,index=(i,j),
+                                                        rect=distribute(t[2:],t[:2],(1,1),(2,math.ceil(self.col/2)),(j%math.ceil(self.col/2),j//math.ceil(self.col/2)),pad=(10,10),resize=True))
+        self.items["Line"] = Display((876,320,20,1560),colour="#936D15",draw=(0,1,0,0))
     def loop(self, screen):
         super().loop(screen)
         for name,item in self.items.items():
@@ -213,3 +218,11 @@ class MagicDisplay(Display):
         textRect = text.get_rect()
         textRect.center = self.rect.center
         screen.blit(text,textRect)
+class KeyPegs(Display):
+    def __init__(self,get_value,index=(0,0), rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", width=0, image=None, draw=(0, 1, 0, 0)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, int(rect[2]), width, image, draw)
+        self.get_value = get_value
+        self.index = index
+    def loop(self, screen):
+        self.colour = self.get_value(self.index)
+        super().loop(screen)
