@@ -110,12 +110,12 @@ class Clock:
     def checkClick(self,screen):
         pass
 class Pegs(MagicButton):
-    def __init__(self, onClick, get_value,get_value2,index = (0,0), rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#FFFFFF", width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
+    def __init__(self, onClick, get_value,get_value2,index = (0,0), rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#FFFFFF", fontsize=100, hoverColour="#FFFFFF", width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
         super().__init__(onClick, get_value, rect, text, colour, textColour, fontsize, hoverColour, int(rect[2]), width, image, disableColour, disableTextColour, draw)
         self.index = index
         self.get_value2 = get_value2
     def loop(self, screen):
-        self.colour = self.get_value(self.index)  
+        self.text,self.colour = self.get_value(self.index)  
         super().loop(screen)
         if self is screen.manager.selected_peg and screen.manager.select_state == 1:
                     self.draw_selected(screen)
@@ -129,10 +129,17 @@ class Pegs(MagicButton):
         if not self.disable and self.rect.collidepoint(mouse_pos) and self.get_value2(self.index[0]):
             self.onClick(self)
 class PlateColours(Button):
-    def __init__(self, onClick, colourvalue,index=(0,0),rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
+    def __init__(self, onClick, get_value,  colourvalue,index=(0,0),rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#FFFFFF", fontsize=100, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(0, 1, 1, 1)):
         super().__init__(onClick, rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, disableColour, disableTextColour, draw)
         self.colour_value = colourvalue
+        self.get_value = get_value
         self.index = index
+    def draw_text(self, screen):
+        if self.get_value():
+            self.text = f"{self.colour_value+1}"
+        else:
+            self.text = ""
+        super().draw_text(screen)
     def checkClick(self, screen):
         mouse_pos = screen.manager.mouse_pos
         if not self.disable and self.rect.collidepoint(mouse_pos):
@@ -149,7 +156,7 @@ class ColourPlate(Display):
         self.rect = pygame.Rect(0,0,self.col*(100),self.row*(100))
         self.plateColours = []
         for i,colour in enumerate(self.colours):
-            self.plateColours.append(PlateColours(onClick=manager.changeColour,colourvalue=i,index=(i%self.col,i//self.col),colour=colour,rect=(0,0,1,1),width=3))
+            self.plateColours.append(PlateColours(onClick=manager.changeColour,get_value=manager.isPegNumbered,colourvalue=i,index=(i%self.col,i//self.col),colour=colour,rect=(0,0,1,1),width=3))
     def loop(self,screen):
         if (peg:=self.get_value()) != None:
             x,y,w,h = peg.rect
@@ -198,7 +205,7 @@ class Board(Display):
                 
                 self.items[f"KeyPeg-{i}-{j}"] = KeyPegs(get_value=manager.get_keyPeg,index=(i,j),
                                                         rect=distribute(t[2:],t[:2],(1,1),(math.ceil(self.col/2),2),(j%math.ceil(self.col/2),j//math.ceil(self.col/2)),pad=(0,0),resize=True))
-        self.items["Line"] = Display((900,320,20,1560),colour="#936D15",draw=(0,1,0,0))
+        self.items["Line"] = Display((877,320,20,1560),colour="#936D15",draw=(0,1,0,0))
     def loop(self, screen):
         super().loop(screen)
         for name,item in self.items.items():
@@ -226,3 +233,21 @@ class KeyPegs(Display):
     def loop(self, screen):
         self.colour = self.get_value(self.index)
         super().loop(screen)
+
+class Toggle(Button):
+    def __init__(self, onClick,get_value, rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, disableColour="#E0E0E0", disableTextColour="#9E9E9E", draw=(1,0,0,0)):
+        super().__init__(onClick, rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, None, disableColour, disableTextColour, draw)
+        self.get_value = get_value
+        self.image_On = pygame.image.load_sized_svg(f"images/toggleOn.svg",self.rect.size).convert_alpha()
+        self.image_Off = pygame.image.load_sized_svg(f"images/toggleOff.svg",self.rect.size).convert_alpha()
+    def loop(self, screen):
+        if self.get_value():
+            self.image = self.image_On
+        else:
+            self.image = self.image_Off
+        super().loop(screen)
+class Code(Display):
+    def __init__(self,colours,rect=(0, 0, 0, 0), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 1, 1)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
+        self.colours = colours
+        

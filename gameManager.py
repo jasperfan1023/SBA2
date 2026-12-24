@@ -87,6 +87,7 @@ class GameManager:
             "time": self.timer.time
         }
     def save_and_quit(self):
+        self.savesettings()
         if self.game == None:
             exit()
         with open("save.json","w") as file:
@@ -94,27 +95,32 @@ class GameManager:
                 json.dump(self.dump_current_game(),file)
             else:
                 json.dump({},file)
+        exit()
+    def finish_settings(self):
+        self.savesettings()
+        self.changeScreen("StartScreen")
+    def savesettings(self):
         with open("settings.json","w") as file:
             json.dump(self.settings,file)
-        exit()
     def load_settings(self):
         try:
             with open("settings.json","r") as file:
                 self.settings = json.load(file)
         except:
             self.settings = {
-                        "row": 1,
+                        "row": 12,
                         "col": 4,
                         "allow_duplicates": False,
                         "colours": ["#FF0000",
                                     "#FFA500",
-                                    "#FFFF00",
-                                    "#00FF00",
+                                    "#D5D50D",
+                                    "#3AD83A",
                                     "#87CEEB",
                                     "#0000FF",
                                     "#8F00FF",
                                     "#FFC0CB"],
-                        "win_streak": 0
+                        "win_streak": 0,
+                        "Numbered_Pegs": True
                     }
     def load_game(self):
         try:
@@ -153,7 +159,10 @@ class GameManager:
             self.game.board.update(*self.selected_peg.index,value)
             self.select_state = 0
     def get_colour(self,index):
-        return self.game.get_colour(index)
+        if self.settings["Numbered_Pegs"]:
+            return self.game.get_colour(index)
+        else:
+            return ("",self.game.get_colour(index)[1])
     def isCurrentRow(self,row):
         return row == self.game.current_row
     def guess(self):
@@ -163,6 +172,8 @@ class GameManager:
             self.gameOver()
     def isGuessValid(self):
         return self.game.isGuessValid()
+    def isPegNumbered(self):
+        return self.settings["Numbered_Pegs"]
     def gameOver(self):
         #TODO: add save game history
         if self.game.state == "Win":
@@ -185,14 +196,29 @@ class GameManager:
         self.settings["row"] += 1
     def decreaseRow(self):
         self.settings["row"] -= 1
-    def isRowOk(self):
-        return 1 <= self.settings <= 16
+    def isRowMax(self):
+        return self.settings["row"] < 16
+    def currentRow(self):
+        return self.settings["row"]
+    def isRowMin(self):
+        return self.settings["row"] > 1
     def increaseCol(self):
-        self.settings["row"] += 1
+        self.settings["col"] += 1
     def decreaseCol(self):
-        self.settings["row"] -= 1
-    def isColOk(self):
-        return 1 <= self.settings <= 8
+        self.settings["col"] -= 1
+    def isColMax(self):
+        return self.settings["col"] < 8
+    def isColMin(self):
+        return self.settings["col"] > 1
+    def currentCol(self):
+        return self.settings["col"]
+    def toggle_numbered_pegs(self):
+        self.settings["Numbered_Pegs"] = not self.settings["Numbered_Pegs"]
+    def isDuplicateAllowed(self):
+        return self.settings["allow_duplicates"]
+    def toggle_allow_duplicates(self):
+        self.settings["allow_duplicates"] = not self.settings["allow_duplicates"]
+
     def store_game_history(self,something):
         gameID = uuid.uuid4()
         code_length = self.game.col

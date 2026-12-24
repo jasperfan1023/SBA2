@@ -35,7 +35,7 @@ class Game:
         return self.row-self.guess_count-1
     @property
     def state(self):
-        if self.current_row < 11 and self.keyPegs.index(self.current_row+1,0) == self.col:
+        if self.current_row < self.row-1 and self.keyPegs.index(self.current_row+1,0) == self.col:
             return "Win"
         if self.guess_count == self.row:
             return "Lose"
@@ -95,9 +95,9 @@ class Game:
     def get_colour(self,index):
         value = self.board.index(*index)
         if value not in range(len(self.colours)):
-            return ("#CDC8C6")
+            return ("","#CDC8C6")
         else:
-            return self.colours[value]
+            return (f"{value+1}",self.colours[value])
 
 
     @classmethod

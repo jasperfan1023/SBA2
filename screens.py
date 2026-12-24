@@ -46,7 +46,22 @@ class StartScreen(Screen):
 class SettingScreen(Screen):
     def onInit(self):
         self.items = {
-            "HomeButton": Button(self.manager.home,(40,50,200,200),"Home",image="Home",fontsize=100,draw=(1,0,0,0))
+            "HomeButton": Button(self.manager.finish_settings,(40,50,200,200),"Home",image="Home",fontsize=100,draw=(1,0,0,0)),
+            "SETTING_text": Display((220,50,1000,200),text="Settings",draw=(0,0,1,0),fontsize=100),
+            "Box1": Display((220,300,1000,200),draw=(0,1,0,0)),
+            "CodeLength": MagicDisplay(self.manager.currentCol,(220,300,800,200),"Code Length: ",draw=(0,0,1,0),fontsize=75),
+            "AddCodeLength": DisableButton(self.manager.increaseCol,self.manager.isColMax,(1020,300,200,100),"+",fontsize=100),
+            "MinusCodeLength": DisableButton(self.manager.decreaseCol,self.manager.isColMin,(1020,400,200,100),"-",fontsize=100),
+            "Box2": Display((220,500,1000,200),draw=(0,1,0,0)),
+            "MaxTurn": MagicDisplay(self.manager.currentRow,(220,500,800,200),"No. of Guesses: ",draw=(0,0,1,0),fontsize=75),
+            "AddTurn": DisableButton(self.manager.increaseRow,self.manager.isRowMax,(1020,500,200,100),"+",fontsize=100),
+            "MinusTurn": DisableButton(self.manager.decreaseRow,self.manager.isRowMin,(1020,600,200,100),"-",fontsize=100),
+            "Box3": Display((220,700,1000,200),draw=(0,1,0,0)),
+            "Numbered_Pegs": Display((220,700,800,200),"Numbered Pegs: ",draw=(0,0,1,0),fontsize=75),
+            "Numbered_Pegs_Toggle": Toggle(self.manager.toggle_numbered_pegs,self.manager.isPegNumbered,(1020,700,200,200)),
+            "Box4": Display((220,900,1000,200),draw=(0,1,0,0)),
+            "Allow_duplicates": Display((220,900,800,200),"Duplicated Colours: ",draw=(0,0,1,0),fontsize=75),
+            "Allow_Duplicates_Toggle": Toggle(self.manager.toggle_allow_duplicates,self.manager.isDuplicateAllowed,(1020,900,200,200))
         }
 class GameScreen(Screen):
     def onInit(self):
