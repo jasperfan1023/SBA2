@@ -7,6 +7,7 @@ from UITemplates import Board,ColourPlate
 import json
 import sqlite3
 from datetime import datetime
+import uuid
 class GameManager:
     def __init__(self):
         self.game = None
@@ -158,6 +159,7 @@ class GameManager:
     def guess(self):
         self.game.make_guess()
         if self.game.state != "Playing":
+            self.timer.pause()
             self.gameOver()
     def isGuessValid(self):
         return self.game.isGuessValid()
@@ -184,7 +186,7 @@ class GameManager:
     def decreaseRow(self):
         self.settings["row"] -= 1
     def isRowOk(self):
-        return 1 <= self.settings <= 24
+        return 1 <= self.settings <= 16
     def increaseCol(self):
         self.settings["row"] += 1
     def decreaseCol(self):
@@ -192,6 +194,11 @@ class GameManager:
     def isColOk(self):
         return 1 <= self.settings <= 8
     def store_game_history(self,something):
+        gameID = uuid.uuid4()
+        code_length = self.game.col
+        guess_count = self.game.guess_count
+        time_spent = self.timer.get_time()
+        time_now = datetime.now()
         con = sqlite3.connect("game.db")
         cursor = con.cursor()
         cursor.execute("""
@@ -206,7 +213,7 @@ class GameManager:
                         INSERT INTO GAME VALUE
                         (?,?,?,?,?)
                         """,
-                        ()
+                        (gameID,code_length,guess_count,time_spent,time_now)
                         )
         cursor.commit()
     

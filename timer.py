@@ -21,3 +21,5 @@ class Timer:
         return self.time_in_seconds%60
     def reset(self,start_time=0):
         self.time = start_time
+    def get_time(self):
+        return f"{self.minute}-{self.second}"

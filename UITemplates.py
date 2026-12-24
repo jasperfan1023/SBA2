@@ -186,7 +186,7 @@ class Board(Display):
         self.col = self.game.col
         self.items = {}
         for i in range(self.row):
-            t = distribute((self.rect.width/3,self.rect.height),(self.rect.x+self.rect.width*2/3,self.rect.y),(1,1),(1,self.row),(0,i),pad=(10,10),resize=True)
+            t = distribute((self.rect.width/3,self.rect.height),(self.rect.x+self.rect.width*2/3,self.rect.y),(math.ceil(self.col/2),2),(1,self.row),(0,i),pad=((10,10)),resize=True)
             for j in range(self.col):
                 self.items[f"Peg-{i}-{j}"] = Pegs(onClick=manager.select_peg,
                                                   get_value=manager.get_colour,
@@ -197,8 +197,8 @@ class Board(Display):
                                                   )
                 
                 self.items[f"KeyPeg-{i}-{j}"] = KeyPegs(get_value=manager.get_keyPeg,index=(i,j),
-                                                        rect=distribute(t[2:],t[:2],(1,1),(2,math.ceil(self.col/2)),(j%math.ceil(self.col/2),j//math.ceil(self.col/2)),pad=(10,10),resize=True))
-        self.items["Line"] = Display((876,320,20,1560),colour="#936D15",draw=(0,1,0,0))
+                                                        rect=distribute(t[2:],t[:2],(1,1),(math.ceil(self.col/2),2),(j%math.ceil(self.col/2),j//math.ceil(self.col/2)),pad=(0,0),resize=True))
+        self.items["Line"] = Display((900,320,20,1560),colour="#936D15",draw=(0,1,0,0))
     def loop(self, screen):
         super().loop(screen)
         for name,item in self.items.items():
