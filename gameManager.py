@@ -3,7 +3,7 @@ import screens
 import pygame
 from calculations import *
 from timer import Timer
-from UITemplates import Board,ColourPlate,Code
+from UITemplates import Board,ColourPlate,Code,Display,Button
 import json
 import sqlite3
 from datetime import datetime
@@ -20,7 +20,8 @@ class GameManager:
                         "GameScreen": screens.GameScreen(self),
                         "SettingScreen": screens.SettingScreen(self),
                         "PausedScreen": screens.PausedScreen(self),
-                        "GameOverScreen": screens.GameOverScreen(self)
+                        "GameOverScreen": screens.GameOverScreen(self),
+                        "LeaderboardScreen": screens.LeaderboardScreen(self)
                         }
         pygame.display.set_caption("Mastermind")
         self.clock = pygame.time.Clock()
@@ -123,6 +124,18 @@ class GameManager:
         try:
             with open("settings.json","r") as file:
                 self.settings = json.load(file)
+                if not isinstance(self.settings["row"],int):
+                    raise Exception
+                if not isinstance(self.settings["col"],int):
+                    raise Exception
+                if not isinstance(self.settings["allow_duplicates"],bool):
+                    raise Exception
+                if not isinstance(self.settings["colours"],list):
+                    raise Exception
+                if not isinstance(self.settings["win_streak"],int):
+                    raise Exception
+                if not isinstance(self.settings["Numbered_Pegs"],bool):
+                     raise Exception
         except:
             self.settings = {
                         "row": 12,
@@ -192,7 +205,7 @@ class GameManager:
     def isPegNumbered(self):
         return self.settings["Numbered_Pegs"]
     def gameOver(self):
-        #TODO: add save game history
+        self.store_game_history()
         if self.game.state == "Win":
             self.settings["win_streak"] += 1
         else:
@@ -240,29 +253,50 @@ class GameManager:
     def toggle_allow_duplicates(self):
         self.settings["allow_duplicates"] = not self.settings["allow_duplicates"]
 
-    def store_game_history(self,something):
-        gameID = uuid.uuid4()
-        code_length = self.game.col
-        guess_count = self.game.guess_count
-        time_spent = self.timer.get_time()
-        time_now = datetime.now()
-        con = sqlite3.connect("game.db")
-        cursor = con.cursor()
-        cursor.execute("""
+    def store_game_history(self):
+            con = sqlite3.connect("game.db")
+        #try:
+            gameID = str(uuid.uuid4())
+            code_length = self.game.col
+            guess_count = self.game.guess_count
+            time_spent = self.timer.time
+            time_now = datetime.now().isoformat()
+            
+            cursor = con.cursor()
+            cursor.execute("""
                         CREATE TABLE IF NOT EXISTS GAME
-                        (ID INTEGER PRIMARY KEY,
+                        (ID TEXT PRIMARY KEY,
                         CODE_LENGTH INTEGER NOT NULL,
                         GUESS_COUNT INTERGER,
-                        TIME_SPENT TEXT,
-                        FINISH_TIME TEXT)
+                        TIME_SPENT INTEGER,
+                        FINISH_TIME DATE)
                         """)
-        cursor.execute("""
-                        INSERT INTO GAME VALUE
+            for i in (gameID,code_length,guess_count,time_spent,time_now):
+                print(type(i))
+            cursor.execute("""
+                        INSERT INTO GAME VALUES
                         (?,?,?,?,?)
                         """,
                         (gameID,code_length,guess_count,time_spent,time_now)
                         )
-        cursor.commit()
+            con.commit()
+        #except:
+            #pass
+        #finally:
+            con.close()
+    def open_leaderboard(self):
+        self.changeScreen("LeaderboardScreen")
+    def refresh_leaderboard(self):
+        try:
+            con = sqlite3.connect("game.db")
+            cursor = con.cursor()
+            cursor.execute("""
+                        SELECT * FROM GAME ORDER BY TIME_SPENT ASC LIMIT 10
+                        """)
+            records = cursor.fetchall()
+        except:
+            pass
+
     
 
         

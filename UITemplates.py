@@ -266,3 +266,12 @@ class Code(Display):
         super().loop(screen)
         for name,item in self.items.items():
             item.loop(screen)
+class LeaderboardDisplay(Display):
+    def __init__(self, rect=(0, 300, 1440, 1800), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
+        self.textBox = Display((220,300,1000,200),text="There are no records",fontsize=100,draw=(0,0,1,0))
+        self.records = {}
+    def loop(self, screen):
+        super().loop(screen)
+        if not self.records:
+            self.textBox.loop(screen)

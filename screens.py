@@ -42,7 +42,13 @@ class StartScreen(Screen):
                                                           "Save",
                                                           image="Quit",
                                                           draw=(1,0,0,0)
-                                                          )
+                                                          ),
+            "Leaderboard": Button(self.manager.open_leaderboard,
+                                       (40,50,200,200),
+                                       "Leaderboard",
+                                       image="Leaderboard",
+                                       draw=(1,0,0,0)
+                                       ),
             
         }
         self.image = pygame.image.load_sized_svg("images/Start.svg",(1440,2160)).convert_alpha()
@@ -172,4 +178,16 @@ class GameOverScreen(Screen):
                                                 "Settings",
                                                 fontsize=100
                                                 )
+        }
+class LeaderboardScreen(Screen):
+    def onInit(self):
+        self.items = {
+            "Home": Button(self.manager.home,
+                                        (40,50,200,200),
+                                        "Home",
+                                        image="Home",
+                                        draw=(1,0,0,0)
+                                        ),
+            "Text1": Display((220,50,1000,200),text="Leaderboard",draw=(0,0,1,0),fontsize=100),
+            "Leaderboard": LeaderboardDisplay()
         }
