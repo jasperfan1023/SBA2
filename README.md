@@ -17,8 +17,8 @@ This is a simple Mastermind game where you decode a random generated code
 1. **Clone this repository**
 
 ```
-git clone 
-cd 
+git clone https://github.com/jasperfan1023/SBA2.git
+cd SBA2
 ```
 
 2. **Create virtual environment**
