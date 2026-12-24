@@ -16,26 +16,30 @@ This is a simple Mastermind game where you decode a random generated code
 
 1. **Clone this repository**
 
-'''bash
+```
+bash
 git clone 
 cd 
-'''
+```
 
 2. **Create virtual environment**
 
-'''bash
+```
+bash
 python3 -m venv .venv
 source .venv/bin/activate
-'''
+```
 
 3. **Install dependencies**
 
-'''bash
+```
+bash
 pip install -r requirements.txt
-'''
+```
 
 ## Start playing
 
-'''bash
+```
+bash
 python3 main.py
-'''
+```
