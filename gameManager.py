@@ -3,7 +3,7 @@ import screens
 import pygame
 from calculations import *
 from timer import Timer
-from UITemplates import Board,ColourPlate,Code,Display,Button
+from UITemplates import Board,ColourPlate,Code,LeaderboardRecord
 import json
 import sqlite3
 from datetime import datetime
@@ -21,7 +21,8 @@ class GameManager:
                         "SettingScreen": screens.SettingScreen(self),
                         "PausedScreen": screens.PausedScreen(self),
                         "GameOverScreen": screens.GameOverScreen(self),
-                        "LeaderboardScreen": screens.LeaderboardScreen(self)
+                        "LeaderboardScreen": screens.LeaderboardScreen(self),
+                        "TutorialScreen": screens.TutorialScreen(self)
                         }
         pygame.display.set_caption("Mastermind")
         self.clock = pygame.time.Clock()
@@ -150,7 +151,7 @@ class GameManager:
                                     "#8F00FF",
                                     "#FFC0CB"],
                         "win_streak": 0,
-                        "Numbered_Pegs": True
+                        "Numbered_Pegs": False
                     }
     def load_game(self):
         try:
@@ -177,6 +178,9 @@ class GameManager:
     def home(self):
         self.timer.pause()
         self.changeScreen("StartScreen")
+    def tutorial(self):
+        self.timer.pause()
+        self.changeScreen("TutorialScreen")
     def select_peg(self,peg):
         self.selected_peg = peg
         self.select_state = 1
@@ -254,12 +258,15 @@ class GameManager:
         self.settings["allow_duplicates"] = not self.settings["allow_duplicates"]
 
     def store_game_history(self):
-            con = sqlite3.connect("game.db")
-        #try:
+        con = sqlite3.connect("game.db")
+        try:
             gameID = str(uuid.uuid4())
             code_length = self.game.col
             guess_count = self.game.guess_count
-            time_spent = self.timer.time
+            if self.game.state == "Win":
+                time_spent = self.timer.time
+            else:
+                time_spent = None
             time_now = datetime.now().isoformat()
             
             cursor = con.cursor()
@@ -271,8 +278,6 @@ class GameManager:
                         TIME_SPENT INTEGER,
                         FINISH_TIME DATE)
                         """)
-            for i in (gameID,code_length,guess_count,time_spent,time_now):
-                print(type(i))
             cursor.execute("""
                         INSERT INTO GAME VALUES
                         (?,?,?,?,?)
@@ -280,22 +285,53 @@ class GameManager:
                         (gameID,code_length,guess_count,time_spent,time_now)
                         )
             con.commit()
-        #except:
-            #pass
-        #finally:
-            con.close()
-    def open_leaderboard(self):
-        self.changeScreen("LeaderboardScreen")
-    def refresh_leaderboard(self):
-        try:
-            con = sqlite3.connect("game.db")
-            cursor = con.cursor()
-            cursor.execute("""
-                        SELECT * FROM GAME ORDER BY TIME_SPENT ASC LIMIT 10
-                        """)
-            records = cursor.fetchall()
         except:
             pass
+        finally:
+            con.close()
+    def open_leaderboard(self):
+        self.refresh_leaderboard()
+        self.changeScreen("LeaderboardScreen")
+    def refresh_leaderboard(self):
+        con = sqlite3.connect("game.db")
+        try:
+            cursor = con.cursor()
+            cursor.execute("""
+                        SELECT * FROM GAME ORDER BY TIME_SPENT ASC NULLS LAST LIMIT 10
+                        """)
+            records = cursor.fetchall()
+            for i,record in enumerate(records):
+                self.screens["LeaderboardScreen"].items["Leaderboard"].records[f"record{i}"] = \
+                LeaderboardRecord(
+                    rank = i+1,
+                    date = record[4],
+                    ts = record[3],
+                    rect = (0,300+180*i,1440,180),
+                    id = record[0],
+                    onClick = self.delete_record
+                )
+            for i in range(len(records),10):
+                self.screens["LeaderboardScreen"].items["Leaderboard"].records[f"record{i}"] = None
+        except:
+            pass
+        finally:
+            con.close()
+    def delete_record(self,id):
+        con = sqlite3.connect("game.db")
+        print(id)
+        try:
+            cursor = con.cursor()
+            cursor.execute("""
+                        DELETE FROM GAME WHERE ID = ?
+                        """,
+                        (id,) 
+                        )
+            con.commit()
+        except:
+            pass
+        finally:
+            con.close()
+        self.refresh_leaderboard()
 
     
 

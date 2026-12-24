@@ -85,10 +85,10 @@ class GameScreen(Screen):
                                   draw=(1,0,0,0)
                                   ),
             "Clock": Clock(self.manager.get_timer_time,(270,20,900,150)),
-            "Home": Button(self.manager.home,
+            "Tutorial": Button(self.manager.tutorial,
                            (40,50,200,200),
-                           "Home",
-                           image="Home",
+                           "Tutorial",
+                           image="Tutorial",
                            draw=(1,0,0,0)
                            ),
             
@@ -108,7 +108,7 @@ class GameScreen(Screen):
         super().loop()
     def onClick(self):
         self.items["PauseButton"].checkClick(self)
-        self.items["Home"].checkClick(self)
+        self.items["Tutorial"].checkClick(self)
         self.items["ColourPlate"].checkClick(self)
         self.items["Board"].checkClick(self)
         self.items["Enter"].checkClick(self)
@@ -190,4 +190,27 @@ class LeaderboardScreen(Screen):
                                         ),
             "Text1": Display((220,50,1000,200),text="Leaderboard",draw=(0,0,1,0),fontsize=100),
             "Leaderboard": LeaderboardDisplay()
+        }
+class TutorialScreen(Screen):
+    def onInit(self):
+        self.items = {
+            "Tutorial": Button(self.manager.continue_game,
+                            (40,50,200,200),
+                            "Tutorial",
+                            image="Tutorial",
+                            draw=(1,0,0,0)
+                            ),
+            "ContinueButton": Button(self.manager.continue_game,
+                                      (1200,50,200,200),
+                                      "Continue",
+                                      image="Continue",
+                                      draw=(1,0,0,0)
+                                      ),
+            "Clock": Clock(self.manager.get_timer_time,(270,20,900,150)),
+            "Text1": Display(rect=(0,300,1440,1000),
+                             text="1. Start from the bottom row\n2. Click on a peg\n3. Select a colour from the colour plate\n4. After choosing color for the whole row,\n    Click the \"Guess\" button to summit\n5. Result will be shown on the right\n    Each BLACK represents one peg with\n    Both correct colour and position\n    Each WHITE represents one peg with\n    Correct colur only\n",
+                             fontsize = 75,
+                             draw = (0,0,1,0)
+                             )
+
         }

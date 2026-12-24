@@ -1,6 +1,7 @@
 import pygame
 from calculations import *
 import math
+from datetime import datetime
 class Display:
     def __init__(self,rect=(0,0,0,0),text="",colour="#FFFFFF",textColour="#000000",fontsize=20,hoverColour="#D3D3D3",border_radius=-1,width=0,image=None,draw=(0,1,1,1)):
         self.rect = pygame.Rect(rect)
@@ -85,19 +86,19 @@ class Clock:
         self.images = {}
         characters = ['0','1','2','3','4','5','6','7','8','9','colon']
         for i in characters:
-            self.images[i] = pygame.image.load_sized_svg(f"images/{i}.svg",(self.rect.width/6,self.rect.height)).convert_alpha()
+            self.images[i] = pygame.image.load_sized_svg(f"images/{i}.svg",(self.rect.width/5,self.rect.height)).convert_alpha()
         self.rects = []
-        for i in range(6):
+        for i in range(5):
             self.rects.append((
-                self.rect.x + self.rect.width*i/6,
+                self.rect.x+ 50 + self.rect.width*i/5,
                 self.rect.y,
-                self.rect.width/6,
-                self.rect.height/6
+                self.rect.width/5,
+                self.rect.height/5
             ))
     def draw(self,screen):
         pygame.draw.rect(screen,self.colour,self.rect)
-        text = f"{self.value[0]%1000:03d}:{self.value[1]:02d}"
-        for i in range(6):
+        text = f"{self.value[0]%100:02d}:{self.value[1]:02d}"
+        for i in range(5):
             if text[i] == ":":
                 image = self.images["colon"]
             else:
@@ -273,5 +274,56 @@ class LeaderboardDisplay(Display):
         self.records = {}
     def loop(self, screen):
         super().loop(screen)
-        if not self.records:
+        if not self.records['record1']:
             self.textBox.loop(screen)
+        for name,record in self.records.items():
+            if record:
+                record.loop(screen)
+    def checkClick(self, screen):
+        for name,record in self.records.items():
+            if record:
+                record.checkClick(screen)
+class LeaderboardRecord(Display):
+    def __init__(self,rank,ts,date,onClick,id,rect=(0, 300, 1440, 180), text="", colour="#FFFFFF", textColour="#000000", fontsize=20, hoverColour="#D3D3D3", border_radius=-1, width=0, image=None, draw=(0, 1, 0, 0)):
+        super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
+        if rank <= 3:
+            image = f"Rank{rank}"
+        else:
+            image = f"Medal"
+        self.rank = Display(
+            rect=(0,self.rect.y,180,180),
+            image=image,
+            draw=(1,0,0,0)
+        )
+        if not ts:
+            time = "Time: --:--"
+        else:
+            time = f"Time: {(ts//1000)//60}:{(ts//1000)%60:02d}"
+        self.time = Display(
+            rect = (180,self.rect.y,1080,150),
+            text = time,
+            fontsize = 100,
+            draw = (0,0,1,0)
+        )
+        date = datetime.fromisoformat(date).strftime("%d/%m/%Y")
+        self.date = Display(
+            rect = (720,self.rect.y+150,360,30),
+            text = date,
+            fontsize = 40,
+            draw = (0,0,1,0)
+        )
+        self.delete = Button(
+            onClick = lambda:onClick(id),
+            rect = (1260,self.rect.y,180,180),
+            image = "Delete",
+            draw = (1,0,0,0)
+        )
+        
+    def loop(self, screen):
+        super().loop(screen)
+        self.rank.loop(screen)
+        self.time.loop(screen)
+        self.date.loop(screen)
+        self.delete.loop(screen)
+    def checkClick(self, screen):
+        self.delete.checkClick(screen)
