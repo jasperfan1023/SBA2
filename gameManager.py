@@ -36,7 +36,7 @@ class GameManager:
     def get_screen(self):
         return self.screens[self.current_screen]
     def loop(self):
-        if len(self.settings["colours"]) < self.row:
+        if len(self.settings["colours"]) < self.settings["col"]:
             self.settings["allow_duplicate"] = True
         canva = self.get_screen
         self.mouse_pos = mouse_pos_cal(canva.get_size(),self.screen.get_size(),pygame.mouse.get_pos())
