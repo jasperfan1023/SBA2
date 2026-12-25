@@ -48,7 +48,6 @@ class Game:
             self.code = random.choices(range(no_of_colours),k=length)
         else:
             self.code = random.sample(range(no_of_colours),k=length)
-        print(self.code)
     def isGuessValid(self):
             if self.state != "Playing":
                 return False

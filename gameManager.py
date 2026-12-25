@@ -36,6 +36,8 @@ class GameManager:
     def get_screen(self):
         return self.screens[self.current_screen]
     def loop(self):
+        if len(self.settings["colours"]) < self.row:
+            self.settings["allow_duplicate"] = True
         canva = self.get_screen
         self.mouse_pos = mouse_pos_cal(canva.get_size(),self.screen.get_size(),pygame.mouse.get_pos())
         for event in pygame.event.get():
@@ -141,6 +143,10 @@ class GameManager:
                     raise Exception
                 if not isinstance(self.settings["Numbered_Pegs"],bool):
                      raise Exception
+                if 1 > self.settings["row"]:
+                    raise Exception
+                if 1 > self.settings["col"]:
+                    raise Exception
         except:
             self.settings = {
                         "row": 12,
