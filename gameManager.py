@@ -66,9 +66,13 @@ class GameManager:
         self.current_screen = target
     def pause_game(self):
         self.timer.pause()
-        self.changeScreen("PausedScreen")
+        if self.game.state != "Playing":
+            self.changeScreen("GameOverScreen")
+        else:
+            self.changeScreen("PausedScreen")
     def continue_game(self):
-        self.timer.resume()
+        if self.game.state == "Playing":
+            self.timer.resume()
         self.changeScreen("GameScreen")
     def get_timer_time(self):
         return (self.timer.minute,self.timer.second)
@@ -210,6 +214,7 @@ class GameManager:
         return self.settings["Numbered_Pegs"]
     def gameOver(self):
         self.store_game_history()
+        self.timer.pause()
         if self.game.state == "Win":
             self.settings["win_streak"] += 1
         else:

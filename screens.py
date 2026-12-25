@@ -100,14 +100,28 @@ class GameScreen(Screen):
                                    "Guess",
                                    fontsize=100,
                                    width=30
-                                   )
+                                   ),
+            "Home": Button(self.manager.home,
+                                    (1200,50,200,200),
+                                    "Home",
+                                    image="Home",
+                                    draw=(1,0,0,0)
+                                    ),
             
         }
     def loop(self):
         self.fill("#AEC6FF")
-        super().loop()
+        for name,item in self.items.items():
+            if self.manager.game.state == "Playing" and name == "Home":
+                continue
+            if self.manager.game.state != "Playing" and name == "PauseButton":
+                continue
+            item.loop(self)
     def onClick(self):
-        self.items["PauseButton"].checkClick(self)
+        if self.manager.game.state == "Playing":
+            self.items["PauseButton"].checkClick(self)
+        else:
+            self.items["Home"].checkClick(self)
         self.items["Tutorial"].checkClick(self)
         self.items["ColourPlate"].checkClick(self)
         self.items["Board"].checkClick(self)
@@ -139,11 +153,17 @@ class GameOverScreen(Screen):
     def onInit(self):
         self.items = {
             "Home": Button(self.manager.home,
-                            (40,50,200,200),
+                            (620,50,200,200),
                             "Home",
                             image="Home",
                             draw=(1,0,0,0)
                             ),
+            "Back": Button(lambda:self.manager.changeScreen("GameScreen"),
+                                        (40,50,200,200),
+                                        "Back",
+                                        image="Back",
+                                        draw=(1,0,0,0)
+                                        ),
             "Box1": Display(rect=(120,380,1200,800),draw=(0,1,0,0)),
             "Text1": MagicDisplay(
                             get_value=self.manager.gameover_message,
