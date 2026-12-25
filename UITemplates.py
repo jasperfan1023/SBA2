@@ -272,6 +272,8 @@ class LeaderboardDisplay(Display):
         super().__init__(rect, text, colour, textColour, fontsize, hoverColour, border_radius, width, image, draw)
         self.textBox = Display((220,300,1000,200),text="There are no records",fontsize=100,draw=(0,0,1,0))
         self.records = {}
+        for i in range(1,11):
+            self.records[f"record{i}"] = None
     def loop(self, screen):
         super().loop(screen)
         if not self.records['record1']:
